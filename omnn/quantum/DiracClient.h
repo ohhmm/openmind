@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DiracRestAPI.h"
 #include <string>
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
@@ -18,8 +19,11 @@ public:
     // API endpoints
     std::string UploadProblem(const std::string& jsonProblem);
     std::string CreateJob(const std::string& problemId, const std::string& device = "dirac-3");
+    std::string CreateJob(const boost::json::object& jobBody);
     std::string PollJobStatus(const std::string& jobId);
     std::string GetJobResult(const std::string& jobId);
+    boost::json::object DownloadFile(const std::string& fileId);
+    std::string Send(const DiracRestAPI::Request& request, const std::string& payload = "");
 
 private:
     std::string _refreshToken;
@@ -29,11 +33,6 @@ private:
     std::string getAccessToken();
     static std::string extractJsonValue(const std::string& json, const std::string& key);
 
-    // Internal helper for HTTPS requests
-    std::string performRequest(const std::string& endpoint,
-                               const std::string& method,
-                               const std::string& payload = "",
-                               bool authenticated = true);
 };
 
 } // namespace quantum
