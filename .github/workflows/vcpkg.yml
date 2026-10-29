@@ -62,7 +62,7 @@ jobs:
         max_attempts: 3
         command: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build autoconf automake autoconf-archive
+          sudo apt-get install -y build-essential cmake ninja-build autoconf automake autoconf-archive linux-libc-dev
           cmake --version
           ninja --version
           gcc --version
