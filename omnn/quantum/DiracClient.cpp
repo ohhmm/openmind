@@ -225,7 +225,7 @@ std::string DiracClient::GetJobResult(const std::string& jobId) {
     std::string info = performRequest("/optimization/v1/jobs/" + jobId, "GET");
     std::string fileId = extractJsonValue(info, "file_id");
     if (!fileId.empty()) {
-        return performRequest("/optimization/v1/files/" + fileId, "GET");
+        return performRequest("/optimization/v1/files/" + fileId + "/contents/1", "GET");
     }
     return info;
 }
