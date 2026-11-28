@@ -10,10 +10,9 @@ jobs:
   create-issue:
     env:
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-      OLLAMA_MODEL: qwen3.5:9b
-      OLLAMA_FALLBACK_MODEL: qwen3.5:4b
+      REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
     if: ${{ github.event.workflow_run.conclusion == 'failure' && !startsWith(github.event.workflow_run.head_branch, 'ci-workflow-fix/') }}
-    runs-on: macos-latest
+    runs-on: macos
     steps:
       - name: Create GitHub Issue
         id: create_issue
@@ -25,7 +24,7 @@ jobs:
               repo: context.repo.repo,
               title: `Workflow Failure: ${context.payload.workflow_run.name}`,
               body: `The workflow **${context.payload.workflow_run.name}** failed. Please investigate.\n\n[View the failed workflow run](${context.payload.workflow_run.html_url})`,
-              labels: ["automation", "devin", "claude", "workflow-failure"]
+              labels: ["automation", "workflow-failure"]
             });
             console.log(`Created issue: ${issue.html_url}`);
             core.setOutput('issue_number', issue.number);
@@ -39,61 +38,22 @@ jobs:
           timeout_minutes: 10
           max_attempts: 3
           command: |
-            brew install boost-python3 snappy leveldb
+            brew install boost-python3 snappy leveldb rocksdb fmt lz4 ninja gh
 
       - name: Set up Ollama
         uses: ai-action/setup-ollama@v2
-
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.ollama
-            ~/.local
-          key: ${{ runner.os }}-ollama
-
-      - name: Pull offline model
-        run: |
-          echo "Free memory before:"; vm_stat
-          if ollama pull "${{ env.OLLAMA_MODEL }}" && ollama run "${{ env.OLLAMA_MODEL }}" hi; then
-            echo "OLLAMA_MODEL=${{ env.OLLAMA_MODEL }}" >> $GITHUB_ENV
-            echo "Using primary model: ${{ env.OLLAMA_MODEL }}"
-          else
-            echo "Primary model unavailable; falling back to ${{ env.OLLAMA_FALLBACK_MODEL }}"
-            ollama pull ${{ env.OLLAMA_FALLBACK_MODEL }}
-            ollama run ${{ env.OLLAMA_FALLBACK_MODEL }} hi
-            echo "OLLAMA_MODEL=${{ env.OLLAMA_FALLBACK_MODEL }}" >> $GITHUB_ENV
-          fi
-          ollama ps
-          sysctl -n machdep.cpu.brand_string
-          sysctl -n hw.memsize
-          echo "Free memory after:"; vm_stat
 
       - name: Post Claude RCA comment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-          OLLAMA_MODEL: ${{ env.OLLAMA_MODEL }}
+          REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
           WORKFLOW_FAILED_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           ISSUE_NUMBER="${{ steps.create_issue.outputs.issue_number }}"
           WORKFLOW_NAME="${{ github.event.workflow_run.name }}"
           WORKFLOW_URL="${{ github.event.workflow_run.html_url }}"
           FIX_BRANCH="ci-workflow-fix/${WORKFLOW_FAILED_BRANCH}"
-          PROMPT="read & allways follow AGENTS.md recusively; Do complete RCA, complete Resolve and complete PR of the new $FIX_BRANCH branch that you create, autoconfirming your plan, to resolve Issue ${ISSUE_NUMBER} of Workflow Failure: ${WORKFLOW_NAME} (${WORKFLOW_URL})"
-          rm -f /tmp/claude-response-part-*
-          printf '%s\n' "$PROMPT" > task.md
-          ${{github.workspace}}/start.sh |
-          awk -v max=50000 -v prefix=/tmp/claude-response-part- -v issue="$ISSUE_NUMBER" '
-            function flush() {
-              if (have) {
-                if (diff) { print "```\n\n</details>" >> file }
-                close(file)
-                system("gh issue comment " issue " --body-file " file)
-                idx++
-                file=prefix idx
-                len=0
-                have=0
-                blank=0
-              }
-            }
-          '
+          RESPONSE=$(${{github.workspace}}/start.sh "Issue ${ISSUE_NUMBER} RCA: ${WORKFLOW_URL} into $FIX_BRANCH branch")
+          gh issue edit "$ISSUE_NUMBER" --add-label "AutoRCA"
+          gh issue comment "$ISSUE_NUMBER" --body "$RESPONSE"
