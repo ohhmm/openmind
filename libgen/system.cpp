@@ -3,6 +3,7 @@
 #include <boost/cast.hpp>
 
 #include <iostream>
+#include <optional>
 
 
 using namespace gen;
@@ -96,15 +97,36 @@ boost::gil::rgba8_image_t PatternRelationSystem::GeneratePatternImage()
 
     boost::gil::rgba8_image_t img(widthValue, heightValue);
 	auto view = boost::gil::view(img);
+    // Keep render bindings local to this copy.
+    omnn::math::System coordinates = *this;
+    auto evaluatePixel = [&](auto& pixel) {
+        const auto values = coordinates.ResolveAssumptions();
+        using namespace boost::gil;
+        if (!values || !values->contains(red) || !values->contains(green)
+            || !values->contains(blue) || !values->contains(alpha))
+            return false;
+        get_color(pixel, red_t()) = boost::numeric_cast<uint8_t>(values->at(red).ca());
+        get_color(pixel, green_t()) = boost::numeric_cast<uint8_t>(values->at(green).ca());
+        get_color(pixel, blue_t()) = boost::numeric_cast<uint8_t>(values->at(blue).ca());
+        get_color(pixel, alpha_t()) = boost::numeric_cast<uint8_t>(values->at(alpha).ca());
+        return true;
+    };
     for (auto row=heightValue; row-->0 ;)
 	{
-        auto copyForRow = *this;
-        copyForRow.CloneYarns();
-        copyForRow.Eval(y, row);
+        coordinates.Assume(y, row);
+        std::optional<PatternRelationSystem> copyForRow;
 
         for (auto col=widthValue; col-->0 ;)
         {
-            auto copy = copyForRow;
+            coordinates.Assume(x, col);
+            if (evaluatePixel(view(col, row)))
+                continue;
+            if (!copyForRow) {
+                copyForRow.emplace(*this);
+                copyForRow->CloneYarns();
+                copyForRow->Eval(y, row);
+            }
+            auto copy = *copyForRow;
 			copy.CloneYarns();
 			copy.Eval(x, col);
 
@@ -115,6 +137,8 @@ boost::gil::rgba8_image_t PatternRelationSystem::GeneratePatternImage()
 			get_color(px, green_t()) = boost::numeric_cast<uint8_t>(copy.Get(green).ca());;
 			get_color(px, red_t()) = boost::numeric_cast<uint8_t>(copy.Get(red).ca());;
 		}
+        coordinates.Unpin(x);
+        coordinates.Unpin(y);
     }
     return img;
 }
