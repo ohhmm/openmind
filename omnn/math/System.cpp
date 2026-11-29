@@ -9,6 +9,8 @@
 #include <iostream>
 #include <numeric>
 #include <set>
+#include <stdexcept>
+#include <vector>
 
 #include "omnn/rt/antiloop.hpp"
 #include "omnn/rt/each.hpp"
@@ -171,6 +173,72 @@ Valuable::var_set_t System::CollectVarsFromEquationsWithThisVar(const Variable& 
             e.CollectVa(_);
     _.erase(va);
     return _;
+}
+
+void System::Assume(const Variable& variable, const Valuable& value)
+{
+    if (value.FindVa())
+        throw std::invalid_argument("A system assumption requires a concrete value");
+    assumptions.insert_or_assign(variable, value);
+}
+
+void System::Unpin(const Variable& variable)
+{
+    assumptions.erase(variable);
+}
+
+std::optional<Valuable::vars_cont_t> System::ResolveAssumptions() const
+{
+    auto values = assumptions;
+    std::vector<std::pair<const Valuable*, var_set_t>> pending;
+    pending.reserve(size());
+    for (const auto& expression : Expressions()) {
+        auto variables = expression.Vars();
+        for (const auto& variable : variables) {
+            if (values.contains(variable))
+                continue;
+            const auto it = vEs->find(variable);
+            if (it != vEs->end() && it->second) {
+                const auto known = it->second->find({});
+                if (known != it->second->end() && known->second.size() == 1
+                    && !known->second.begin()->FindVa())
+                    values.emplace(variable, *known->second.begin());
+            }
+        }
+        pending.emplace_back(&expression, std::move(variables));
+    }
+
+    while (!pending.empty()) {
+        auto resolved = std::erase_if(pending, [&](const auto& equation) {
+            const auto& [expression, variables] = equation;
+            const Variable* unknown = nullptr;
+            for (const auto& variable : variables) {
+                if (!values.contains(variable)) {
+                    if (unknown)
+                        return false;
+                    unknown = &variable;
+                }
+            }
+            try {
+                auto evaluated = expression->Eval(values);
+                evaluated.optimize();
+                if (!unknown || evaluated.IsZero())
+                    return evaluated.IsZero();
+                auto solutions = evaluated.Solutions(*unknown);
+                if (solutions.size() == 1 && !solutions.begin()->FindVa()
+                    && evaluated.Eval({{*unknown, *solutions.begin()}}).Optimized().IsZero()) {
+                    values.emplace(*unknown, *solutions.begin());
+                    return true;
+                }
+            } catch (const std::string&) {
+                // Other equations may supply the remaining value on a later pass.
+            }
+            return false;
+        });
+        if (!resolved)
+            return std::nullopt;
+    }
+    return values;
 }
 
 bool System::Eval(const Variable& va, const Valuable& v)

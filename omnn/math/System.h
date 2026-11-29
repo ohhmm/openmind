@@ -7,6 +7,7 @@
 #include "Variable.h"
 
 #include <map>
+#include <optional>
 #include <boost/numeric/ublas/matrix.hpp>
 
 namespace omnn{
@@ -87,6 +88,11 @@ public:
     Valuable::var_set_t Vars() const;
     Valuable::var_set_t CollectVarsFromEquationsWithThisVar(const Variable&) const;
     bool Eval(const Variable&, const Valuable&);
+    // Bind a variable to a concrete value for ResolveAssumptions.
+    void Assume(const Variable&, const Valuable&);
+    void Unpin(const Variable&);
+    // Return the bindings and deductions when direct substitution satisfies all equations.
+    std::optional<Valuable::vars_cont_t> ResolveAssumptions() const;
     bool Fetch(const Variable&);
     bool Has(const Valuable&) const;
     solutions_t Solve(const Variable&);
@@ -123,6 +129,7 @@ public:
 
 private:
     v_es_ptr_t vEs;
+    Valuable::vars_cont_t assumptions;
     Valuable sqs;
     bool makeTotalEqu = {};
     bool doEarlyFetch = {};
