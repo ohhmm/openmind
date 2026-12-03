@@ -16,7 +16,7 @@ if (( status == 0 )); then
     exit 0
 fi
 
-files="$(printf '%s\n' "$output" | sed -n '/would be overwritten by checkout:/,/Please move or remove/p' | sed -n 's/^  //p')"
+files="$(printf '%s\n' "$output" | sed -n '/would be overwritten by checkout:/,/Please move or remove/s/^[[:blank:]]//p')"
 
 if [[ -z $files ]]; then
     printf '%s\n' "$output" >&2
