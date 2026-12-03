@@ -37,6 +37,7 @@
 - Use Bash for short command wrappers, passthrough params through. Each wrapper has object-like RAII behaviour: 'constructor' is the code preceeding params passthrough into inner command, and 'destructor' is after its execution, processing its result and output
 - prefere echo over printf for bash readability
 - prefere positive IF over early exits
+- exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow) 
 
 ## Refactoring
 - Equivalent extraction only: move existing code verbatim; preserve names, order, conditions, paths, and behavior; minimal diff.
