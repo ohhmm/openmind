@@ -22,9 +22,12 @@ if [[ -n "${REFLECTION_API_KEY:-}" || -r "${HOME}/.mirror/reflection_api_key" ]]
    fi
 fi
 if [[ -n "${CLOUDFLARE_API_TOKEN:-}" && -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
-   time ./cloudflare-gpt-oss-120b-claude.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
+   echo "Trying Cloudflare GPT-OSS 120B." >&2
+   if time ./cloudflare-gpt-oss-120b-claude.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"; then
+      exit 0
+   fi
+   echo "Cloudflare GPT-OSS 120B failed. Trying harness.sh." >&2
 elif [[ -n "$beam_status" ]]; then
-   exit "$beam_status"
-else
-   time ./harness.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
+   echo "Export CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable the Cloudflare GPT-OSS 120B fallback." >&2
 fi
+time ./harness.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
