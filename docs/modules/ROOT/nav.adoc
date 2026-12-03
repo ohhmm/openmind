@@ -11,6 +11,8 @@
 ** xref:features/bit_operations.adoc[Bit Operations]
 ** xref:features/storage.adoc[Storage System]
 ** xref:features/advanced_math.adoc[Advanced Mathematics]
+** xref:features/knowledge_matrix/index.adoc[Knowledge Matrix]
+** xref:features/state_loading/index.adoc[State Loading]
 * Examples
 ** xref:examples/index.adoc[Example Usage]
 * Development

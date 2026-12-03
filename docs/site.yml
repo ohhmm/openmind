@@ -1,17 +1,17 @@
 site:
   title: OpenMind Documentation
-  url: https://docs.openmind.ai
+  url: https://ohhmm.github.io/openmind
   start_page: openmind::index.adoc
 
 content:
   sources:
-    - url: .
+    - url: ./..
       start_path: docs
-      branches: [main]
+      branches: HEAD
 
 ui:
   bundle:
-    url: https://gitlab.com/antora/antora-ui-default/-/releases/download/latest/ui-bundle.zip
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
     snapshot: true
 
 asciidoc:
