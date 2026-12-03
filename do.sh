@@ -13,8 +13,18 @@ cd "$SCRIPT_DIR" &&
   time ./harness.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
   exit 0
 fi
+beam_status=
 if [[ -n "${REFLECTION_API_KEY:-}" || -r "${HOME}/.mirror/reflection_api_key" ]]; then
-      time  ./reflection-claude-beam.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
-   else
-      time  ./harness.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
+   time ./reflection-claude-beam.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
+   beam_status=$?
+   if [[ $beam_status == 0 ]]; then
+      exit 0
    fi
+fi
+if [[ -n "${CLOUDFLARE_API_TOKEN:-}" && -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+   time ./cloudflare-gpt-oss-120b-claude.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
+elif [[ -n "$beam_status" ]]; then
+   exit "$beam_status"
+else
+   time ./harness.sh --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "${INPUT}"
+fi
