@@ -1,0 +1,227 @@
+= Deploy a website and domain email on Oracle Cloud Infrastructure
+
+This guide uses one Oracle Linux 9 VM, Apache for the website, Postfix and Dovecot for mailboxes, and OCI Email Delivery for outbound SMTP. It follows the RIWE deployment experience. Replace `example.com`, `mail.example.com`, `info@example.com`, and `203.0.113.10` throughout. Use the actual relay endpoint displayed in your OCI region.
+
+== 1. Provision the network and VM
+
+=== Select an Always Free instance
+
+. Switch to your tenancy's *home region*, then open *Compute → Instances → Create instance*. Under *Image and shape*, select the Oracle Linux 9 platform image for your chosen architecture. Check that the selected resources qualify for *Always Free*.
+. For a small WordPress or similar site that will also run mail and a local database, start with *Ampere A1 → `VM.Standard.A1.Flex` → 1 OCPU and 6 GB RAM*. Check that the runtime, native plugins and container images support *Arm64 (`aarch64`)*. If the single VM needs more capacity and the tenancy has the allowance available, choose up to *2 OCPUs and 12 GB RAM* for continuous use.
+. For an x86-only workload, choose *`VM.Standard.E2.1.Micro`* with the *x86-64* image. Oracle lists up to two eligible Micro instances per tenancy. Each has *1 GB RAM* and a baseline of *⅛ OCPU*, which suits a light static site or test instance. Check memory headroom before putting a database, web app and mail stack on it.
+. Review the totals across the tenancy before creating the instance. Oracle's current Free Tier guide lists *1,500 A1 OCPU-hours and 9,000 GB-hours per month* and *200 GB total for Always Free boot and block volumes* in the home region. Start with the default boot volume unless mail, uploads and database sizing justify more. Review the estimate and check pricing or allowances for any additional services you select.
+. If OCI reports *Out of host capacity*, try another supported availability domain in the home region or retry later. Oracle can reclaim idle Always Free instances. Keep backups off the instance and retain a reproducible deployment.
+
+https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm[Current Always Free limits and reclamation policy] · https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/launchinginstance.htm[OCI instance creation and shape selection]
+
+=== Configure the instance and network
+
+. In OCI, select your compartment and region. Create a virtual cloud network with an internet gateway and a public subnet whose route table sends `0.0.0.0/0` to that gateway.
+. Launch the Oracle Linux 9 instance selected above in the public subnet. Add your SSH public key. Reserve a public IPv4 address and attach it to the instance's primary VNIC.
+. Attach a network security group (NSG) to the primary VNIC, or use a security list attached to the subnet. Add stateful TCP ingress rules with source port *All* and the destination ports listed below. Apply corresponding rules to the VM's active firewalld zone. The NSG and the VM firewall both need to allow the traffic.
+. Verify the VM's SSH host key through a trusted channel, then connect as `opc`. Update Oracle Linux and install the website and mail packages.
+
+[options="header"]
+|===
+| Destination port | Purpose | Source
+| 22 | SSH administration | Administrator IP or VPN CIDR
+| 80 | HTTP redirect and ACME HTTP-01 | Internet
+| 443 | HTTPS | Internet
+| 25 | Incoming mail from other mail servers | Internet
+| 587 | Authenticated SMTP submission over STARTTLS | Mail client networks
+| 993 | IMAP over implicit TLS | Mail client networks
+|===
+
+For clients on changing IPv4 networks, use `0.0.0.0/0` for 587 and 993 once TLS and mailbox authentication are configured. Keep application databases on loopback or a private network. Allow VM egress to the regional OCI SMTP relay on TCP 587.
+
+[source,bash]
+----
+ssh opc@203.0.113.10
+sudo dnf upgrade --refresh
+sudo dnf install httpd mod_ssl firewalld postfix dovecot cyrus-sasl-plain
+sudo systemctl enable --now firewalld
+sudo firewall-cmd --get-active-zones
+----
+
+https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/launchinginstance.htm[OCI instance creation] · https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/managingpublicIPs.htm[Reserved public IPs] · https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securityrules.htm[OCI security rules]
+
+== 2. Configure DNS
+
+Register the domain and choose its authoritative DNS provider. If using OCI DNS, create a public zone, copy existing records if migrating DNS, and delegate the domain at the registrar to the OCI-assigned nameservers. If keeping the existing provider, publish the records there. Put `mail.example.com` in DNS-only mode if your DNS provider also offers an HTTP proxy.
+
+[options="header"]
+|===
+| Name | Type | Value
+| `example.com` | A | VM public IPv4
+| `www.example.com` | CNAME | `example.com`, if serving `www`
+| `mail.example.com` | A | VM public IPv4
+| `example.com` | MX | Priority 10, `mail.example.com.`
+| `example.com` | TXT | One SPF policy authorizing every active sender
+| `<selector>._domainkey.example.com` | CNAME | Exact target generated by OCI Email Delivery
+| `_dmarc.example.com` | TXT | Start with `v=DMARC1; p=none` while verifying legitimate senders
+|===
+
+Publish AAAA records when IPv6 routing and services are working. For a migration, prepare and test the new mail server before moving the MX. A single-domain SPF policy for the OCI Europe relay is `v=spf1 include:eu.rp.oracleemaildelivery.com ~all` when OCI is the only sender. Derive the policy from the actual relay region and include any provider that will continue sending during the transition. Use the domain in the visible From address for DKIM and DMARC.
+
+[source,bash]
+----
+dig +short NS example.com
+dig +short A mail.example.com
+dig +short MX example.com
+dig +short TXT example.com
+dig +short CNAME SELECTOR._domainkey.example.com
+dig +short TXT _dmarc.example.com
+----
+
+https://docs.oracle.com/en-us/iaas/Content/Email/Tasks/configurespf.htm[OCI SPF values by region] · https://docs.oracle.com/en-us/iaas/Content/Email/Tasks/configure-dkim-using-the-console.htm[OCI DKIM setup]
+
+== 3. Deploy the website and issue certificates
+
+* Deploy the site to a dedicated document root such as `/var/www/example`. For a static site, copy the build output. For a dynamic site, install its supported runtime and database, apply migrations or restore the database, and configure application secrets outside the document root. For WordPress, deploy the application and uploads, restore its database, and configure the canonical HTTPS URL.
+* Configure an Apache virtual host under `/etc/httpd/conf.d/` with the site's `ServerName` and document root. Give Apache write access only to directories the application needs to write. Apply Oracle Linux SELinux file contexts to deployment directories.
+* Allow HTTP and HTTPS in both firewalls. Configure the HTTP virtual host to serve `/.well-known/acme-challenge/` for the website and mail names. Install Certbot using its supported instructions for your OS. Issue a website certificate for the names you serve and a separate mail certificate for `mail.example.com`, for example:
++
+[source,bash]
+----
+sudo certbot certonly --webroot -w /var/www/example \
+  --cert-name example.com -d example.com -d www.example.com
+sudo certbot certonly --webroot -w /var/www/example \
+  --cert-name mail.example.com -d mail.example.com
+----
+
+Omit `www` from the request if you do not serve it. Configure HTTPS on Apache using the website lineage. Add a dedicated HTTPS virtual host with `ServerName mail.example.com` and the *mail* lineage. It can redirect web requests to the website after TLS completes. This prevents a bare-host certificate lookup from falling through to the website's certificate and raising a hostname mismatch.
+
+Use each lineage's `fullchain.pem` and `privkey.pem`. Redirect ordinary HTTP requests to HTTPS while keeping the ACME challenge reachable. Run `sudo httpd -t` before reloading Apache. Configure Certbot deploy hooks to reload Apache for the site certificate, and Apache, Postfix and Dovecot for the mail certificate. Run `sudo certbot renew --dry-run` and check that automated renewal is scheduled.
+
+https://certbot.eff.org/[Certbot instructions] · https://httpd.apache.org/docs/2.4/vhosts/examples.html[Apache virtual hosts]
+
+== 4. Set up outbound OCI Email Delivery
+
+. In *Email Delivery*, create the email domain `example.com`. Generate the DKIM record, publish the provided CNAME, and verify it in OCI. Approve each sender, including addresses the website uses for form notifications.
+. Generate an SMTP credential for a dedicated IAM user. Keep it in protected storage. Record the *public SMTP endpoint* for the approved senders' region.
+. Configure Postfix to relay outbound messages to that endpoint on port 587. Use certificate-verified TLS and SMTP authentication. Keep the relay credential map and its compiled form root-only. Use an approved address for both the SMTP envelope and the From header. For a website contact form, put the visitor's address in Reply-To.
+
+Example Postfix settings in `/etc/postfix/main.cf`:
+
+[source,ini]
+----
+relayhost = [smtp.email.REGION.oci.oraclecloud.com]:587
+smtp_sasl_auth_enable = yes
+smtp_sasl_password_maps = hash:/etc/postfix/oci-relay-password
+smtp_sasl_security_options = noanonymous
+smtp_tls_security_level = secure
+smtp_tls_CAfile = /etc/pki/tls/certs/ca-bundle.crt
+----
+
+Create `/etc/postfix/oci-relay-password` with mode 0600. Put one line in it with the key `[smtp.email.REGION.oci.oraclecloud.com]:587` followed by a space and `SMTP_USERNAME:SMTP_PASSWORD`. Run `sudo postmap /etc/postfix/oci-relay-password`, verify the generated database is mode 0600, then run `sudo postfix check` and reload Postfix. Point local applications at the local Sendmail interface or an authenticated submission service where appropriate. Keep the OCI relay credential on the server.
+
+https://docs.oracle.com/en-us/iaas/Content/Email/Reference/gettingstarted.htm[OCI Email Delivery setup] · https://docs.oracle.com/en-us/iaas/Content/Email/Tasks/managingapprovedsenders.htm[Approved senders] · https://docs.oracle.com/en-us/iaas/Content/Email/Reference/postfix.htm[Oracle's Postfix integration]
+
+== 5. Provision incoming mailboxes and client submission
+
+. Set Postfix `myhostname = mail.example.com` and `home_mailbox = Maildir/`. Put `example.com` in `virtual_alias_domains`, and keep it out of `mydestination` when using this model. Use a `virtual_alias_maps` table mapping addresses such as `info@example.com` to dedicated local recipients such as `mail-info@localhost`. Verify that `localhost` is a local destination, compile the alias table with `postmap`, and keep the standard unauthenticated relay restriction `reject_unauth_destination` on port 25.
+. Create a dedicated non-login Unix account and private Maildir for each mailbox. Configure Dovecot's user database to resolve the full email address to that account's UID, GID and home directory. Configure its password database to use strong password hashes and restrict access to the password file. Configure Maildir storage and IMAP with implicit TLS on 993. Dovecot 2.3 and 2.4 use different configuration syntax. Use the documentation for the installed version.
+. Point both Postfix and Dovecot at the mail certificate's full chain and key. On inbound SMTP port 25, offer STARTTLS where available. Keep mailbox authentication on a dedicated submission service.
+. In Dovecot, configure an auth socket under Postfix's spool directory, for example `/var/spool/postfix/private/mail-auth`, owned by Postfix with mode 0600. On Postfix's `submission` service in `master.cf`, set these options:
++
+[source,ini]
+----
+submission inet n - n - - smtpd
+  -o smtpd_tls_security_level=encrypt
+  -o smtpd_tls_auth_only=yes
+  -o smtpd_sasl_type=dovecot
+  -o smtpd_sasl_path=private/mail-auth
+  -o smtpd_sasl_auth_enable=yes
+  -o smtpd_sasl_security_options=noanonymous
+  -o smtpd_sender_login_maps=texthash:/etc/postfix/submission-senders
+  -o smtpd_sender_restrictions=reject_authenticated_sender_login_mismatch
+  -o smtpd_relay_restrictions=permit_sasl_authenticated,reject
+----
+
+. Add one row per permitted sender in `/etc/postfix/submission-senders`, for example `info@example.com info@example.com`. The two fields are the envelope address and owning login. Add a row and OCI sender approval for every mailbox that will send. Validate configuration with `doveconf -n` and `postfix check`. Enable the services and open the configured ports in OCI and firewalld. Check the actual listeners with `sudo ss -ltnp`.
+
+https://www.postfix.org/SASL_README.html[Postfix SASL with Dovecot] · https://doc.dovecot.org/[Dovecot documentation]
+
+== 6. Configure mail clients and Thunderbird discovery
+
+[options="header"]
+|===
+| Setting | Incoming | Outgoing
+| Host | `mail.example.com` | `mail.example.com`
+| Protocol and port | IMAP 993 | SMTP 587
+| Security | SSL/TLS | STARTTLS
+| Login | Full email address | Full email address
+| Password | Mailbox password | Mailbox password
+|===
+
+After public SMTP and IMAP work, publish Thunderbird XML at `https://example.com/.well-known/autoconfig/mail/config-v1.1.xml`. Serve it directly over HTTPS. The existing website hostname works for discovery.
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<clientConfig version="1.1">
+  <emailProvider id="example.com">
+    <domain>example.com</domain>
+    <displayName>Example Mail</displayName>
+    <displayNameShort>Example</displayNameShort>
+    <incomingServer type="imap">
+      <hostname>mail.example.com</hostname>
+      <port>993</port>
+      <socketType>SSL</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>%EMAILADDRESS%</username>
+    </incomingServer>
+    <outgoingServer type="smtp">
+      <hostname>mail.example.com</hostname>
+      <port>587</port>
+      <socketType>STARTTLS</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>%EMAILADDRESS%</username>
+    </outgoingServer>
+  </emailProvider>
+</clientConfig>
+----
+
+Here, `password-cleartext` means normal password authentication *inside the TLS connection*. Confirm discovery in Thunderbird's add-account flow. Update outgoing settings manually for accounts already configured. Apply the same IMAP and SMTP settings in Android mail clients that use manual setup.
+
+https://github.com/thunderbird/autoconfig/wiki/The-autoconfig-file[Thunderbird discovery documentation]
+
+== 7. Migrate existing mail when needed
+
+. Confirm the old server's secure IMAP hostname and port, the target TLS hostname, and both credentials for each mailbox. An old webmail address may use a different port than IMAP. Test both logins before scheduling the cutover.
+. Back up the source. With Imapsync or another verified IMAP migration tool, preview the folder mapping before copying. Check special folders such as Sent, Drafts, Archive, Junk and Trash. Use a one-way copy with message deletion disabled. Keep passwords in protected files or enter them at secure prompts.
+. Copy the folders and messages, preserving internal dates and supported flags. Verify per-folder counts and spot-check messages and attachments. Change the MX after the destination accepts mail, then rerun the copy to catch late arrivals. Keep the old mailbox available until new delivery and the final copy are verified.
+
+https://github.com/imapsync/imapsync[Imapsync project and options]
+
+== 8. Verify from outside the VM
+
+[source,bash]
+----
+curl -fsSI https://example.com/
+curl -fsSI https://mail.example.com/
+openssl s_client -connect mail.example.com:993 -servername mail.example.com \
+  -verify_hostname mail.example.com -verify_return_error </dev/null
+openssl s_client -starttls smtp -connect mail.example.com:587 \
+  -servername mail.example.com -verify_hostname mail.example.com \
+  -verify_return_error </dev/null
+curl -fsS 'https://example.com/.well-known/autoconfig/mail/config-v1.1.xml?emailaddress=info%40example.com'
+----
+
+Use a client on an external network to test incoming mail from another provider, sending to an external mailbox over port 587, and a reply. Confirm that an unauthenticated SMTP client cannot relay and that each authenticated mailbox can send as its own address. Test the website's mail flow separately. Check the receiving provider's original message for SPF, DKIM and DMARC. In Gmail, use the individual message's *Show original* menu in the desktop web interface.
+
+[options="header"]
+|===
+| Symptom | Check
+| 587 or 993 times out | Confirm the daemon is listening, then inspect the VM firewall and the OCI rules attached to the primary VNIC or subnet.
+| Certificate hostname mismatch | Compare the certificate on the actual port. A bare hostname lookup can check HTTPS 443 while the mailbox uses 993.
+| `554 Relay access denied` | Confirm the client uses port 587 with STARTTLS and authenticated SMTP. Port 25 is for inbound delivery.
+| `Sender address rejected: not owned by user` | Check the authenticated login and the envelope address in the submission sender map.
+| Message goes to spam | Trace its queue ID in Postfix, then inspect the recipient's authentication results and spam reason. A relay's `250 OK` confirms acceptance by the relay. Inbox placement may also depend on sender reputation and message content.
+|===
+
+https://support.google.com/mail/answer/29436[Google's message header instructions]
+
+== 9. Keep the deployment reproducible
+
+Version the deployment scripts, templates and verification steps for the new site. Keep credentials, private keys, mailbox contents and backups in protected storage. Back up the website content, database, mailboxes and infrastructure configuration. Test restoration and certificate renewal. Track application and OS updates, SMTP delivery errors, disk space and mailbox storage.

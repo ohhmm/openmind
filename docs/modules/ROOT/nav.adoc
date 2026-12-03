@@ -17,6 +17,8 @@
 ** xref:development/building.adoc[Building]
 ** xref:development/contributing.adoc[Contributing]
 ** xref:development/python_wrapper.adoc[Python Bindings]
+* Deployment
+** xref:deployment/oci.adoc[Website and domain email on OCI]
 * Business
 ** xref:business/profit-potential.adoc[Profit Potential Evaluation]
 * Reference
