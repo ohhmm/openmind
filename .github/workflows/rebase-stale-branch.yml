@@ -21,8 +21,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Ollama
         uses: ai-action/setup-ollama@v2
@@ -80,4 +78,4 @@ jobs:
         run: |
           BRANCH="${{ steps.select-branch.outputs.branch }}"
           cp ~/.local/*.sh .
-          ./do.sh accurately rebase stale branch ${BRANCH}
+          ./start.sh accurately rebase stale branch ${BRANCH}
