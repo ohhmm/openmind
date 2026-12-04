@@ -26,3 +26,5 @@ typedef boost::mpl::vector<
 //#include<omnn/omnn.h>
 //using namespace omnn::constexp;
 //typedef TrainBySamples<samples_t> LearnedXorPerceptron; // test
+
+extern "C" void omnn_ct_omnn_translation_unit_anchor() {}
