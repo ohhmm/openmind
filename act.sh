@@ -6,5 +6,5 @@ REQUEST="$REQUEST $*"
 
 "$SCRIPT_DIR/update.sh" &&
     "$SCRIPT_DIR/do.sh" "$REQUEST" >> "$SCRIPT_DIR/thinking.log" &&
-    git -C "$SCRIPT_DIR" show &&
-    git -C "$SCRIPT_DIR" status
+    "$SCRIPT_DIR"/show.sh &&
+    "$SCRIPT_DIR"/status.sh
