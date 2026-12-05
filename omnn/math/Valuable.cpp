@@ -1127,9 +1127,13 @@ bool Valuable::SerializedStrEqual(const std::string_view& s) const {
                         i = next - 1;
                     }
                 } else if (c == '-') {
-                    o_sum(std::move(v));
-                    v = 0;
-                    o = o_mov;
+                    auto previous = str.substr(0, i).find_last_not_of(' ');
+                    if (previous != std::string_view::npos
+                        && "+-*/%^"sv.find(str[previous]) == std::string_view::npos) {
+                        o_sum(std::move(v));
+                        v = 0;
+                        o = o_mov;
+                    }
                     mulByNeg ^= true;
                 } else if (is_num_start(c)) {
                     auto next = str.find_first_not_of(" 0123456789.", i+1);
@@ -1167,9 +1171,6 @@ bool Valuable::SerializedStrEqual(const std::string_view& s) const {
                 }
                 else if (c == '*') {
                     o = o_mul;
-                    while (str[i + 1] == ' ')
-                        ++i;
-                    mulByNeg ^= str[i + 1] == '-';
                 }
                 else if (c == '/') {
                     o = o_div;
