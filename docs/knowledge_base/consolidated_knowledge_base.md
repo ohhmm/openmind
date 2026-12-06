@@ -173,7 +173,7 @@ jobs:
   build-in-ubuntu:
     runs-on: ubuntu-22.04+
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: OS prerequisites
       run: sudo add-apt-repository -y ppa:mhier/libboost-latest && sudo apt update && sudo apt upgrade -y && sudo apt install -y libboost1.83-all-dev libxss-dev libx11-dev libxcb-screensaver0-dev ocl-icd-opencl-dev libopengl-dev freeglut3-dev libleveldb-dev libsnappy-dev libvulkan-dev liblz4-dev libfmt-dev librocksdb-dev libpython3-all-dev libopencl-clang-dev libtbb-dev ninja-build
     - name: Create Build Dir

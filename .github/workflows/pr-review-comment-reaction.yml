@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
 
       - name: Process Workflow Review Comment
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         with:
           script: |
             try {
