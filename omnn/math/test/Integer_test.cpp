@@ -492,7 +492,7 @@ BOOST_AUTO_TEST_CASE(Integer_IsModSimplifiable_test)
     BOOST_TEST(result.second == 10);  // 10 % 15 = 10
 }
 
-BOOST_AUTO_TEST_CASE(Expression_Priority_Test, *disabled()) {
+BOOST_AUTO_TEST_CASE(Expression_Priority_Test) {
     auto numerator = "sqrt(16) + 25/5"_v;
     auto denominator = "5!/4! + 2^2"_v;
     auto expression = numerator / denominator;

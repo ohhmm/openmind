@@ -1,0 +1,6 @@
+width=640
+height=640
+red=(x*8)%256
+green=(y*8)%256
+blue=128
+alpha=255

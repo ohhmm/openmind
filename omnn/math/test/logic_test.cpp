@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE(Deducing_Sign_function_test) {
     //});
 }
 
-BOOST_AUTO_TEST_CASE(Sign_expression_test, *disabled()) {
+BOOST_AUTO_TEST_CASE(Sign_expression_test) {
     auto Sign = X.Sign();
     std::cout << "sign(X) : " << Sign << std::endl;
     TestXpression(Sign, [](auto x) { return x ? x / std::abs(x) : x; });

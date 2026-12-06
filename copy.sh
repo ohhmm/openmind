@@ -2,4 +2,5 @@
 source_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 mkdir -p script &&
     cp -- "$source_dir/script/codex_claude_gateway.py" script/
-cp -- "$source_dir"/*.sh "$source_dir"/*.txt .
+cp -- "$source_dir"/*.sh .
+cp "$source_dir"/instruction.txt .

@@ -76,3 +76,10 @@ See the full [Git Workflow](docs/knowledge_base/consolidated_knowledge_base.md#g
 
 ## Crossplatform
 - Target platforms: Windows, Linux, macOS. Keep changes portable and avoid platform-specific breakage.
+
+## vcpkg ports
+
+- Use `vcpkg_from_git` with `FETCH_REF` set to the exact source tag and `REF` set to its commit SHA. If packaging needs upstream changes, use a new source tag after those changes land.
+- Commit the port files, run `vcpkg x-add-version openmind`, and amend the port commit with the updated baseline and version entry.
+- Test in `ohhmm/_` using a minimal consumer whose manifest declares `"dependencies": ["openmind"]`. Check out the exact vcpkg fork commit with full Git history and use its standard CMake toolchain to resolve the built-in port.
+- In CI, configure with `find_package(openmind CONFIG REQUIRED)`, link a small executable to `OpenMind::math`, and run a basic arithmetic check in Debug and Release on Windows, Linux, and macOS.

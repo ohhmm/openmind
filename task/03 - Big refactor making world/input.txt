@@ -1,0 +1,6 @@
+width=640
+height=640
+red=((x+y)%2)*200+55
+green=128
+blue=128
+alpha=255
