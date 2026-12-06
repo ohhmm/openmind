@@ -38,5 +38,6 @@ if [ -n "${LMSTUDIO_MODEL:-}" ]; then
     set -- --model "$LMSTUDIO_MODEL" "$@"
 fi
 
+INSTRUCTION="$(<"$SCRIPT_DIR/instuction.txt")"
 cd "$SCRIPT_DIR" &&
-    exec "$CLAUDE_CMD" --append-system-prompt "read & allways follow AGENTS.md, ../AGENTS.md or https://github.com/ohhmm/openmind/blob/main/AGENTS.md recusively" "$@"
+    exec "$CLAUDE_CMD" --append-system-prompt "$INSTRUCTION" "$@"
