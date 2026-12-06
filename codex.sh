@@ -57,11 +57,11 @@ if ! command -v "$CODEX_CMD" >/dev/null 2>&1; then
     exit 1
 fi
 
-INSTRUCTIONS="read & allways follow AGENTS.md, ../AGENTS.md or https://github.com/ohhmm/openmind/blob/main/AGENTS.md recusively"
+INSTRUCTION="$(<"$SCRIPT_DIR/instuction.txt")"
 cd "$SCRIPT_DIR" || exit 1
 if [ "${1:-}" = --exec ]; then
     PROMPT="${2?--exec requires a prompt}"
     shift 2
-    exec "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec "$@" -- "$INSTRUCTIONS"$'\n\n'"$PROMPT"
+    exec "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec "$@" -- "$INSTRUCTION"$'\n\n'"$PROMPT"
 fi
-exec "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" "$INSTRUCTIONS" "$@"
+exec "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" "$INSTRUCTION" "$@"

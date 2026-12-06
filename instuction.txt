@@ -1,0 +1,1 @@
+read & allways follow AGENTS.md, ../AGENTS.md and https://github.com/ohhmm/openmind/blob/main/AGENTS.md recusively
