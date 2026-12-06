@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
-
 source_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-cp $source_dir/*.sh $source_dir/*.txt .
+mkdir -p script &&
+    cp -- "$source_dir/script/codex_claude_gateway.py" script/
+cp -- "$source_dir"/*.sh "$source_dir"/*.txt .
