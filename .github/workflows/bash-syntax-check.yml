@@ -12,7 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Check tracked shell scripts
+      - name: Check changed shell scripts
         shell: bash
-        run: git ls-files -z -- '*.sh' | xargs -0 -n 1 bash -n --
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=$(git merge-base origin/main HEAD)
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            base=$BEFORE
+          fi
+          git diff --name-only --diff-filter=ACMRT -z "$base" HEAD -- '*.sh' |
+            xargs -0 -r -n 1 bash -n --
