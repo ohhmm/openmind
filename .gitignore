@@ -6,6 +6,7 @@
 
 /build*
 /.cache/
+/.claude/pre-push-checklist.md
 /.vs/
 /.idea/
 /cmake-build-*/
@@ -68,5 +69,4 @@ CMakeLists.txt.user.*
 /*/Makefile
 /*/cmake_install.cmake
 /out/
-.claude/pre-push-checklist.md
-/task.md
+/task*

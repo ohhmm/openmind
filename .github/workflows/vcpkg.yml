@@ -27,6 +27,14 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Check Dirac access
+      id: dirac
+      shell: bash
+      env:
+        QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL }}
+      run: ./Dirac-check-connection.sh
+
     - name: Create build directory
       shell: bash
       run: |
@@ -160,6 +168,7 @@ jobs:
     - name: Get number of CPU cores
       uses: SimenB/github-actions-cpu-cores@v3
       id: cpu-cores
+
 
     - name: Check
       working-directory: ${{github.workspace}}/build

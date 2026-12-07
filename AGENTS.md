@@ -3,6 +3,7 @@
 - Behave
 - Missbehaving strictly prohibited
 - Read this file and all documents it references recursively before starting work.
+- Always think about the goal of request. Identify it before choosing an approach, use it to guide decisions, and verify it reached.
 - Apply Occam's razor wherever possible. Start with the simplest plausible explanation and verify it against evidence. When choosing an approach, first minimize the effort required of users, then choose the simplest implementation that satisfies current and likely future requirements.
 - After a recoverable failure, try applicable fallbacks in priority order until the operation succeeds or the available options are exhausted.
 
@@ -11,6 +12,7 @@
 
 ## Documentation quallity requirements
 - Write only truth, consolidated and correct, in positive-only form
+- guidelines should be as generic as possible
 - Resolve apparent contradictions with minimal wording clarifications while preserving all project requirements.
 - Any changes to AGENTS.md or recursively referenced files must be incremental (adding lines/files, no deleting lines/files) and mandatorily reviewed/made/rewritten by the top owner/maintainer human
 - Love laconism! Save people time of life. Also improves overall productivity across people/agents/etc
@@ -23,8 +25,9 @@
 - Do not make changes that reduce code quality, maintainability, readability, testability, test coverage, performance, portability, or safety or any other aspect of quality; if a tradeoff is unavoidable, call it out before proceeding.
 - No precision losses, keep precision arbitrary to ensure bugless extensible compatibility
 - In `if` conditions, order checks sorted by likelihood of happening within its context (more likely first).
+- Verify every conditional path works as expected
 - Avoid empty translation units: when a `.cpp` would otherwise be empty, keep a non-empty anchor symbol in it rather than excluding it from the build, so later additions are not silently dropped.
-- Prefer more general, reusable approaches/rules over narrowly specific ones when both are available.
+- Prefer more general, reusable approaches/rules over narrowly specific ones.
 - Prefer automation over manual work when it preserves correctness and quality.
 - Avoid `dynamic_cast`; prefer compile-time type checks and `static_cast` or explicit polymorphic interfaces.
 - Consider existing helpers for repeated semantic checks; reuse or extend them when doing so improves consistency, readability, and maintainability.
@@ -36,16 +39,19 @@
 
 ## Bash guidelines
 - Keep scripts short and readable. Bash is the choice not for performance. It is for readable IPC programs.
+- shell scripts should have executable bit enabled (chmod +x)
 - Keep transient data in memory. Don't create temporary files
 - Use Bash for short command wrappers, passthrough params through. Each wrapper has object-like RAII behaviour: 'constructor' is the code preceeding params passthrough into inner command, and 'destructor' is after its execution, processing its result and output
 - prefere echo over printf for bash readability
-- prefere positive IF over early exits
+- prefere positive IF over early exits/returns
+- avoid declaring functions
 - keep branching minimal
 - prefer `elif` over `if`
 - put `then` to new line for multi-condition `if`
 - prefer '||' over 'elsif'
 - avoid unneccessary cd
-- exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow) 
+- exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
+- Input environment variables that used with the script should be declared in the begining with default values when applicable 
 
 ## Refactoring
 - Equivalent extraction only: move existing code verbatim; preserve names, order, conditions, paths, and behavior; minimal diff.
