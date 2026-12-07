@@ -1,8 +1,8 @@
-name: Create Devin Session from Issue
+name: Issue to PR
 
 on:
   issues:
-    types: [opened, labeled]
+    types: [opened]
 
 permissions:
   contents: read
@@ -15,13 +15,14 @@ jobs:
     env:
       REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-      OLLAMA_MODEL: qwen3.5:9b
-      OLLAMA_FALLBACK_MODEL: qwen3.5:4b
-    # Only run on issues that are either newly created by humans
-    # or labeled with "devin" (including those created by automation)
-    if: >
-      (github.event.action == 'opened')
     steps:
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.ollama
+            ~/.local
+          key: ${{ runner.os }}-ollama
+
       - name: OS prerequisites
         uses: nick-fields/retry@v4
         with:
@@ -29,6 +30,9 @@ jobs:
           max_attempts: 5
           command: |
             brew install boost boost-python3 snappy leveldb rocksdb fmt lz4 ninja gh
+
+      - name: Set up Ollama
+        uses: ai-action/setup-ollama@v2
 
       - name: Checkout code
         uses: actions/checkout@v7
@@ -68,75 +72,6 @@ jobs:
           PAYLOAD=$(jq -cn --arg prompt "$PROMPT" '{prompt: $prompt}')
           printf 'payload=%s\n' "$PAYLOAD" >> "$GITHUB_OUTPUT"
 
-      - name: Check for existing Devin session
-        id: check-session
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ISSUE_NUMBER="${{ steps.select-issue.outputs.issue_number }}"
-          LABELS=$(gh issue view "$ISSUE_NUMBER" --json labels -q '.labels[].name')
-          if echo "$LABELS" | grep -q "in-progress"; then
-            echo "Issue already has in-progress label, skipping"
-            echo "skip=true" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          COMMENTS=$(gh issue view "$ISSUE_NUMBER" --json comments -q '.comments[].body')
-          if echo "$COMMENTS" | grep -q "Created Devin session:"; then
-            echo "Issue already has a Devin session comment, skipping"
-            echo "skip=true" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-
-          echo "skip=false" >> $GITHUB_OUTPUT
-
-      - name: Set up Ollama
-        uses: ai-action/setup-ollama@v2
-
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.ollama
-            ~/.local
-          key: ${{ runner.os }}-ollama
-
-      - name: Create Devin Session
-        id: devin-session
-        if: steps.check-session.outputs.skip != 'true'
-        env:
-          ISSUE_PAYLOAD: ${{ steps.issue-content.outputs.payload }}
-          DEVIN_API_KEY: ${{ secrets.DEVIN_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-        run: |
-          ISSUE_NUMBER="${{ steps.select-issue.outputs.issue_number }}"
-
-          RESPONSE=$(curl -s -X POST \
-            -H "Authorization: Bearer $DEVIN_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d "$ISSUE_PAYLOAD" \
-            "https://api.devin.ai/v1/sessions")
-
-          ERROR_MSG=$(echo "$RESPONSE" | jq -r '.error // .detail // empty')
-          if [ -n "$ERROR_MSG" ]; then
-            echo "Error creating Devin session: $ERROR_MSG"
-            exit 1
-          fi
-
-          SESSION_ID=$(echo "$RESPONSE" | jq -r '.session_id // empty')
-          SESSION_URL=$(echo "$RESPONSE" | jq -r '.url // empty')
-
-          if [ -z "$SESSION_ID" ] || [ -z "$SESSION_URL" ]; then
-            echo "Error: Devin session details are missing from the response."
-            exit 1
-          fi
-
-          # Add label upon successful start
-          gh issue edit "$ISSUE_NUMBER" --add-label "devin"
-
-          # Add comment to issue with session link
-          gh issue comment "$ISSUE_NUMBER" --body "Created Devin session: $SESSION_URL"
-
       - name: Run Claude RCA
         id: claude-rca
         env:
@@ -147,7 +82,6 @@ jobs:
         run: |
           ISSUE_NUMBER="${{ steps.select-issue.outputs.issue_number }}"
           PROMPT=$(jq -r '.prompt' <<< "$ISSUE_PAYLOAD")
-          CLAUDE_RESPONSE=$("$GITHUB_WORKSPACE/start.sh" "$PROMPT")
-          # Add label upon successful start
-          gh issue edit "$ISSUE_NUMBER" --add-label "claude"
-          gh issue comment "$ISSUE_NUMBER" --body "$CLAUDE_RESPONSE"
+          RESPONSE=$("$GITHUB_WORKSPACE/start.sh" "$PROMPT")
+          gh issue edit "$ISSUE_NUMBER" --add-label "AI-RCA-complete"
+          gh issue comment "$ISSUE_NUMBER" --body "$RESPONSE"
