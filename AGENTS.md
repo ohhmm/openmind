@@ -18,6 +18,7 @@
 ## Code quality requirements
 - Keep edits minimal and terse
 - Prefer preserving existing style, syntax, and formatting over changes that do not alter functionality yet add verbosity.
+- Prefer simple implementations that minimize future code changes for likely requirements.
 - preserve existing functionality and settings.
 - Do not make changes that reduce code quality, maintainability, readability, testability, test coverage, performance, portability, or safety or any other aspect of quality; if a tradeoff is unavoidable, call it out before proceeding.
 - No precision losses, keep precision arbitrary to ensure bugless extensible compatibility
@@ -76,3 +77,7 @@ See the full [Git Workflow](docs/knowledge_base/consolidated_knowledge_base.md#g
 
 ## Crossplatform
 - Target platforms: Windows, Linux, macOS. Keep changes portable and avoid platform-specific breakage.
+
+## GitHub Actions
+
+- Use only the latest stable release of each GitHub Action referenced in a workflow.
