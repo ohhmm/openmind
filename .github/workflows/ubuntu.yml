@@ -9,6 +9,13 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+    - name: Check Dirac access
+      id: dirac
+      shell: bash
+      env:
+        QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL }}
+      run: ./Dirac-check-connection.sh
     - name: Cache dependencies
       uses: actions/cache@v6
       with:

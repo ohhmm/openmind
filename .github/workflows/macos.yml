@@ -10,10 +10,14 @@ jobs:
   build-in-macos:
     env:
         QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
-        QCI_API_URL: ${{ secrets.QCI_API_URL }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
     runs-on: macos-latest
     steps:
     - uses: actions/checkout@v7
+    - name: Check Dirac access
+      id: dirac
+      shell: bash
+      run: ./Dirac-check-connection.sh
     - name: Create Build Dir
       run: cmake -E make_directory ${{github.workspace}}/build
     - name: Pre-Install Boost, LevelDB
@@ -144,6 +148,6 @@ jobs:
       working-directory: ${{github.workspace}}/build
       run: ctest --timeout 3200 -C Release -j `sysctl -n hw.ncpu` -E "ts|Dirac" --output-on-failure
     - name: Dirac tests (if secrets provided)
-      if: ${{ env.QCI_TOKEN != '' && env.QCI_API_URL != '' }}
+      if: steps.dirac.outputs.configured == 'true'
       working-directory: ${{github.workspace}}/build
       run: ctest --timeout 3200 -C Release -j `sysctl -n hw.ncpu` -R "Dirac" --output-on-failure
