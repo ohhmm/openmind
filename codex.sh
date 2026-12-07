@@ -57,11 +57,11 @@ if ! command -v "$CODEX_CMD" >/dev/null 2>&1; then
     exit 1
 fi
 
-INSTRUCTION="$(<"$SCRIPT_DIR/instuction.txt")"
+INSTRUCTION="$(<"$SCRIPT_DIR/instruction.txt")"
 cd "$SCRIPT_DIR" || exit 1
 if [ "${1:-}" = --exec ]; then
     PROMPT="${2?--exec requires a prompt}"
     shift 2
-    exec "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec "$@" -- "$INSTRUCTION"$'\n\n'"$PROMPT"
+    exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec "$@" -- "$INSTRUCTION"$'\n\n'"$PROMPT"
 fi
-exec "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" "$INSTRUCTION" "$@"
+exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" "$INSTRUCTION" "$@"
