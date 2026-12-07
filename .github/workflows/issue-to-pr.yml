@@ -31,7 +31,7 @@ jobs:
             brew install boost boost-python3 snappy leveldb rocksdb fmt lz4 ninja gh
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Select issue to resolve
         id: select-issue

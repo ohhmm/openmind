@@ -13,7 +13,7 @@ jobs:
         QCI_API_URL: ${{ secrets.QCI_API_URL }}
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Create Build Dir
       run: cmake -E make_directory ${{github.workspace}}/build
     - name: Pre-Install Boost, LevelDB
