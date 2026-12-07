@@ -1,5 +1,4 @@
 #!/bin/bash
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 CLAUDE_CMD=claude
@@ -38,6 +37,6 @@ if [ -n "${LMSTUDIO_MODEL:-}" ]; then
     set -- --model "$LMSTUDIO_MODEL" "$@"
 fi
 
-INSTRUCTION="$(<"$SCRIPT_DIR/instuction.txt")"
+INSTRUCTION="$(<"$SCRIPT_DIR/instruction.txt")"
 cd "$SCRIPT_DIR" &&
-    exec "$CLAUDE_CMD" --append-system-prompt "$INSTRUCTION" "$@"
+    exec ./caffeinate.sh "$CLAUDE_CMD" --append-system-prompt "$INSTRUCTION" "$@"
