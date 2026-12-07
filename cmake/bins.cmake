@@ -108,7 +108,8 @@ function(apply_target_commons this_target)
 	string(REPLACE "-" "" dashless ${this_target})
 	string(TOUPPER ${dashless} this_target_up)
 	set(lopts)
-	set(defs 
+	set(private_opts)
+	set(defs
 		HAS_BOOST
 		BOOST_SYSTEM_NO_DEPRECATED
 		BOOST_ERROR_CODE_HEADER_ONLY
@@ -193,9 +194,9 @@ function(apply_target_commons this_target)
 			/experimental:module
 			/FS
 			/MP
-			/source-charset:utf-8
 			/std:c++latest
 			)
+		set(private_opts /source-charset:utf-8)
 		#target_compile_options(${this_target} INTERFACE REMOVE
 		#	$<$<CONFIG:DEBUG>:/Zi>
 		#	$<$<CONFIG:RelWithDebInfo>:/Zi>
@@ -269,7 +270,7 @@ function(apply_target_commons this_target)
 		set(visibility PUBLIC)
 		set(visibility PUBLIC PARENT_SCOPE)
 		set(defs INTERFACE ${defs} PUBLIC ${defs})
-		set(opts INTERFACE ${opts} PUBLIC ${opts})
+		set(opts INTERFACE ${opts} PUBLIC ${opts} PRIVATE ${private_opts})
 		target_compile_features(${this_target} INTERFACE cxx_std_23 PUBLIC cxx_std_23)
 		target_include_directories(${this_target} PUBLIC ${incls})
 		set(lopts INTERFACE ${lopts} PUBLIC ${lopts})
