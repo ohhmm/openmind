@@ -2,6 +2,7 @@
 
 - Behave
 - Missbehaving strictly prohibited
+- Keep statements consistent with reality
 - Read this file and all documents it references recursively before starting work.
 - Always think about the goal of request. Identify it before choosing an approach, use it to guide decisions, and verify it reached.
 - Apply Occam's razor wherever possible. Start with the simplest plausible explanation and verify it against evidence. When choosing an approach, first minimize the effort required of users, then choose the simplest implementation that satisfies current and likely future requirements.
