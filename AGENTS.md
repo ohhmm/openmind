@@ -27,7 +27,7 @@
 - In `if` conditions, order checks sorted by likelihood of happening within its context (more likely first).
 - Verify every conditional path works as expected
 - Avoid empty translation units: when a `.cpp` would otherwise be empty, keep a non-empty anchor symbol in it rather than excluding it from the build, so later additions are not silently dropped.
-- Prefer more general, reusable approaches/rules over narrowly specific ones.
+- Prefer more general, reusable approaches/rules over narrowly specific ones, except for naming, where narrowing is better for identification.
 - Prefer automation over manual work when it preserves correctness and quality.
 - Avoid `dynamic_cast`; prefer compile-time type checks and `static_cast` or explicit polymorphic interfaces.
 - Consider existing helpers for repeated semantic checks; reuse or extend them when doing so improves consistency, readability, and maintainability.
