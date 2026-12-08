@@ -42,6 +42,7 @@
     "boost",
     "boost-compute",
     "boost-gil",
+    "boost-json",
     "boost-multiprecision",
     "boost-process",
     "boost-program-options",
@@ -58,6 +59,7 @@
     "leveldb",
     "libpng",
     "libjpeg-turbo",
+    "openssl",
     "tbb"
   ],
   "overrides": [
