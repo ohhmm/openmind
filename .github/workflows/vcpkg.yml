@@ -32,7 +32,7 @@ jobs:
       shell: bash
       env:
         QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
-        QCI_API_URL: ${{ secrets.QCI_API_URL }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
       run: ./Dirac-check-connection.sh
 
     - name: Create build directory
@@ -148,7 +148,7 @@ jobs:
       with:
         timeout_minutes: 50
         max_attempts: 3
-        command: cmake -B ${{github.workspace}}/build -G "Ninja Multi-Config" -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake ${{ env.VCPKG_TARGET_TRIPLET_CMAKE_PARAM }} ${{ env.OS_SPECIFIC_CONFIGURE_FLAGS }} -DOPENMIND_USE_VCPKG=ON -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install
+        command: cmake -B ${{github.workspace}}/build -G "Ninja Multi-Config" -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake ${{ env.VCPKG_TARGET_TRIPLET_CMAKE_PARAM }} ${{ env.OS_SPECIFIC_CONFIGURE_FLAGS }} -DOPENMIND_USE_VCPKG=ON -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install
 
     - name: Show vcpkg manifest install log
       if: failure() && steps.configure.outcome == 'failure'
@@ -170,15 +170,22 @@ jobs:
       id: cpu-cores
 
 
+    - name: Dirac tests
+      env:
+        QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
+      working-directory: ${{github.workspace}}/build
+      run: ctest -C ${{ matrix.config }} -j 1 -R "^DiracClient_test$" --no-tests=error --output-on-failure
+
     - name: Check
       working-directory: ${{github.workspace}}/build
       shell: bash
       run: |
         set +e
-        ctest . -C ${{ matrix.config }} -j 1 -E "ts" 2>&1 | tee "${{github.workspace}}/test-output.log"
+        ctest . -C ${{ matrix.config }} -j 1 -E "ts|^DiracClient_test$" 2>&1 | tee "${{github.workspace}}/test-output.log"
         status=${PIPESTATUS[0]}
         if [ $status -ne 0 ]; then
-          ctest . -C ${{ matrix.config }} -j 1 -E "ts" --rerun-failed --output-on-failure 2>&1 | tee -a "${{github.workspace}}/test-output.log"
+          ctest . -C ${{ matrix.config }} -j 1 -E "ts|^DiracClient_test$" --rerun-failed --output-on-failure 2>&1 | tee -a "${{github.workspace}}/test-output.log"
           status=${PIPESTATUS[0]}
         fi
         exit $status

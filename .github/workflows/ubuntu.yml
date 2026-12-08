@@ -14,7 +14,7 @@ jobs:
       shell: bash
       env:
         QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
-        QCI_API_URL: ${{ secrets.QCI_API_URL }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
       run: ./Dirac-check-connection.sh
     - name: Cache dependencies
       uses: actions/cache@v6
@@ -33,14 +33,14 @@ jobs:
         max_attempts: 5
         command: |
           sudo apt update
-          sudo apt install -y libboost-all-dev libboost-python-dev libfann-dev libxss-dev libx11-dev libxcb-screensaver0-dev ocl-icd-opencl-dev libopengl-dev freeglut3-dev libleveldb-dev libsnappy-dev libvulkan-dev liblz4-dev libfmt-dev librocksdb-dev libpython3-all-dev libopencl-clang-21-dev libtbb-dev ninja-build
+          sudo apt install -y libssl-dev libboost-all-dev libboost-python-dev libfann-dev libxss-dev libx11-dev libxcb-screensaver0-dev ocl-icd-opencl-dev libopengl-dev freeglut3-dev libleveldb-dev libsnappy-dev libvulkan-dev liblz4-dev libfmt-dev librocksdb-dev libpython3-all-dev libopencl-clang-21-dev libtbb-dev ninja-build
     - name: Create Build Dir
       run: cmake -E make_directory ${{github.workspace}}/build
     - name: Configure
       working-directory: ${{github.workspace}}/build
       run: |
         nvidia-smi || true
-        cmake ${{github.workspace}} -DOPENMIND_USE_VCPKG=OFF -DOPENMIND_BUILD_SAMPLES=OFF -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=ON -DOPENMIND_USE_OPENCL=OFF -DOPENMIND_BUILD_PYTHON_BINDINGS=OFF -G "Ninja Multi-Config"
+        cmake ${{github.workspace}} -DOPENMIND_USE_VCPKG=OFF -DOPENMIND_BUILD_SAMPLES=OFF -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=ON -DOPENMIND_USE_OPENCL=OFF -DOPENMIND_BUILD_PYTHON_BINDINGS=OFF -G "Ninja Multi-Config"
     - name: Install prerequisites
       working-directory: ${{github.workspace}}/build
       run: cmake --build ${{github.workspace}}/build --target prerequisites -j `nproc`
@@ -53,9 +53,21 @@ jobs:
     - name: Build
       working-directory: ${{github.workspace}}/build
       run: cmake --build ${{github.workspace}}/build -j `nproc` --config Release
+    - name: Dirac tests
+      env:
+        QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
+      working-directory: ${{github.workspace}}/build
+      run: ctest -C Release -j`nproc` -R "^DiracClient_test$" --no-tests=error --output-on-failure
     - name: Check
       working-directory: ${{github.workspace}}/build
-      run: ctest . -j`nproc` -C Release -E "ts" --rerun-failed --output-on-failure
+      run: ctest . -j`nproc` -C Release -E "ts|^DiracClient_test$" --output-on-failure
+    - name: Dirac tests
+      env:
+        QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
+        QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
+      working-directory: ${{github.workspace}}/build
+      run: ctest -C Debug -j`nproc` -R "^DiracClient_test$" --no-tests=error --output-on-failure
     - name: Check
       working-directory: ${{github.workspace}}/build
-      run: ctest . -j`nproc` -C Debug -E "ts" --rerun-failed --output-on-failure
+      run: ctest . -j`nproc` -C Debug -E "ts|^DiracClient_test$" --output-on-failure

@@ -203,6 +203,7 @@ set(_BOOST_USED_COMPONENTS
 	date_time
 	filesystem
 	iostreams
+	json
 	locale
 	program_options
 	python
