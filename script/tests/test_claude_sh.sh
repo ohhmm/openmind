@@ -1,7 +1,9 @@
-#!/bin/bash
+#!/bin/sh
+set -e
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-bash -n "$ROOT/harness.sh"
+ROOT=$(dirname "$0") || exit 1
+ROOT=$(CDPATH='' cd "$ROOT/../.." && pwd) || exit 1
+sh -n "$ROOT/harness.sh"
 grep -Fq 'OLLAMA_MODELS' "$ROOT/harness.sh"
-for m in beam:cloud qwen3.5:9b qwen3.5:4b; do :; done
+for m in beam:cloud qwen3.5:9b qwen3.5:4b; do grep -Fq "$m" "$ROOT/harness.sh"; done
 echo "harness.sh smoke checks passed"
