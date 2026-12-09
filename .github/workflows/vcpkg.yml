@@ -16,9 +16,11 @@ jobs:
           - os: macos-latest
             suffix: macos-x64
             name: macOS Build
+            configure-flags: -DOPENMIND_PYTHON_BINDINGS=ON
           - os: windows-latest
             suffix: windows-x64
             name: Windows Build
+            configure-flags: -DOPENMIND_PYTHON_BINDINGS=OFF
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     env:
@@ -72,14 +74,12 @@ jobs:
       if: runner.os == 'macOS'
       env:
         VCPKG_PYTHON3: $(which python3)
-        OS_SPECIFIC_CONFIGURE_FLAGS: -DOPENMIND_PYTHON_BINDINGS=OFF
       uses: nick-fields/retry@v4
       with:
         timeout_minutes: 10
         max_attempts: 3
         command: |
           echo "VCPKG_PYTHON3=$VCPKG_PYTHON3" >> $GITHUB_ENV
-          echo "OS_SPECIFIC_CONFIGURE_FLAGS=$OS_SPECIFIC_CONFIGURE_FLAGS" >> $GITHUB_ENV
           brew update || brew update || brew update || brew update || brew update
           brew install \
             ninja \
@@ -121,13 +121,6 @@ jobs:
       shell: pwsh
       run: 'echo "VCPKG_FORCE_SYSTEM_BINARIES=1" >> $env:GITHUB_ENV'
 
-    - name: MSVC-specific configure flags
-      if: runner.os == 'Windows'
-      env:
-        VCPKG_PYTHON3: $(which python3)
-        OS_SPECIFIC_CONFIGURE_FLAGS: -DOPENMIND_PYTHON_BINDINGS=OFF
-      run: echo "OS_SPECIFIC_CONFIGURE_FLAGS=-DOPENMIND_PYTHON_BINDINGS=OFF" >> $env:GITHUB_ENV
-
     - name: Show vcpkg baseline
       shell: bash
       run: |
@@ -148,7 +141,7 @@ jobs:
       with:
         timeout_minutes: 50
         max_attempts: 3
-        command: cmake -B ${{github.workspace}}/build -G "Ninja Multi-Config" -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake ${{ env.VCPKG_TARGET_TRIPLET_CMAKE_PARAM }} ${{ env.OS_SPECIFIC_CONFIGURE_FLAGS }} ${{ matrix.configure-flags }} -DOPENMIND_USE_VCPKG=ON -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install
+        command: cmake -B ${{github.workspace}}/build -G "Ninja Multi-Config" -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake ${{ env.VCPKG_TARGET_TRIPLET_CMAKE_PARAM }} ${{ matrix.configure-flags }} -DOPENMIND_USE_VCPKG=ON -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install
 
     - name: Show vcpkg manifest install log
       if: failure() && steps.configure.outcome == 'failure'
