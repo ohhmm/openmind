@@ -1,11 +1,7 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INPUT="Hi"
+#!/bin/sh
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 OLLAMA_CMD=ollama
-
-if [ "$#" -ne 0 ]; then
-    INPUT="$*"
-fi
 
 ensure_ollama_installed() {
     for candidate in ollama \
@@ -25,16 +21,16 @@ ensure_ollama_installed() {
     case "$(uname -s 2>/dev/null || printf 'Unknown')" in
         Linux)
             if ! command -v zstd >/dev/null 2>&1; then
-                local -a elevate=()
+                set --
                 if [ "$(id -u)" -ne 0 ]; then
-                    elevate=(sudo)
+                    set -- sudo
                 fi
                 if command -v apt-get >/dev/null 2>&1; then
-                    "${elevate[@]}" apt-get install -y zstd || exit 1
+                    "$@" apt-get install -y zstd || exit 1
                 elif command -v dnf >/dev/null 2>&1; then
-                    "${elevate[@]}" dnf install -y zstd || exit 1
+                    "$@" dnf install -y zstd || exit 1
                 elif command -v pacman >/dev/null 2>&1; then
-                    "${elevate[@]}" pacman -S --needed --noconfirm zstd || exit 1
+                    "$@" pacman -S --needed --noconfirm zstd || exit 1
                 else
                     echo "Installing zstd requires apt-get, dnf, or pacman" >&2
                     exit 1
