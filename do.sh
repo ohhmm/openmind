@@ -1,19 +1,19 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR=`dirname "$0"`
 
 if [ "$#" -ne 0 ]; then
-   INPUT=$@
+   INPUT=$*
 else
    INPUT=Hi
 fi
 
 launch_beam() {
-   [[ -n "${REFLECTION_API_KEY:-}" || -r "${HOME}/.mirror/reflection_api_key" ]] &&
+   { [ -n "${REFLECTION_API_KEY:-}" ] || [ -r "${HOME}/.mirror/reflection_api_key" ]; } &&
       time ./reflection-claude-beam.sh "$@"
 }
 
 launch_cloudflare() {
-   if [[ -n "${CLOUDFLARE_API_TOKEN:-}" && -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+   if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
       echo "Trying Cloudflare GPT-OSS 120B." >&2
       time ./cloudflare-gpt-oss-120b-claude.sh "$@" || {
          echo "Cloudflare GPT-OSS 120B failed." >&2
@@ -25,14 +25,23 @@ launch_cloudflare() {
    fi
 }
 
-args=(--allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "$INPUT")
+launch_cheapllm() {
+   { [ -n "${CHEAPLLM_API_KEY:-}" ] || [ -n "${ANTHROPIC_AUTH_TOKEN:-}" ]; } &&
+      { echo "Trying cheapllm.shop." >&2; time ./cheapllm.sh "$@"; } || {
+         echo "cheapllm.shop failed." >&2
+         false
+      }
+}
+
+set -- --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "$INPUT"
 cd "$SCRIPT_DIR" &&
 if curl -Is --connect-timeout 2 google.com > /dev/null 2>&1; then
-   launch_beam "${args[@]}" ||
-      launch_cloudflare "${args[@]}" ||
+   launch_beam "$@" ||
+      launch_cloudflare "$@" ||
+      launch_cheapllm "$@" ||
       ./do-with-codex.sh "$INPUT" ||
-      time ./harness.sh "${args[@]}"
+      time ./harness.sh "$@"
 else
    echo "No internet connection detected. Running harness.sh instead."
-   time ./harness.sh "${args[@]}" || true
+   time ./harness.sh "$@" || true
 fi
