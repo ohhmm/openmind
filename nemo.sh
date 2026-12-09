@@ -1,5 +1,5 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR="`dirname "$0"`"
 INPUT=--
 MODEL="${OLLAMA_MODEL:-nvidia/nemotron-3.5-super-vl}"
 CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
@@ -9,9 +9,8 @@ ANTHROPIC_BASE_URL=http://localhost:1234
 ANTHROPIC_AUTH_TOKEN=lmstudio
 export CLAUDE_CODE_MAX_CONTEXT_TOKENS ANTHROPIC_DEFAULT_OPUS_MODEL API_TIMEOUT_MS ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN
 
-
 if [ "$#" -ne 0 ]; then
-   INPUT="-- $@"
+   INPUT="-- $*"
 fi
 
 cd "$SCRIPT_DIR" &&
