@@ -1,51 +1,64 @@
-#!/bin/bash
-set -o pipefail
-
+#!/bin/sh
 if command -v gh >/dev/null 2>&1; then
     exec gh "$@"
 fi
 
-extract_gh() {
-    local url="$1"
+extract_gh() (
+    url="$1"
     shift
-    curl -fsSL --connect-timeout 10 --max-time 120 "$url" | "$@" ||
-        wget -qO- --timeout=30 --tries=2 "$url" | "$@"
-}
+    for downloader in curl wget; do
+        # Keep downloader status separate from the extracted binary stream.
+        download_status=$(
+            exec 3>&1
+            {
+                case "$downloader" in
+                    curl) curl -fsSL --connect-timeout 10 --max-time 120 "$url" ;;
+                    wget) wget -qO- --timeout=30 --tries=2 "$url" ;;
+                esac
+                echo "$?" >&3
+            } | "$@" >&4
+        ) 4>&1 && [ "$download_status" -eq 0 ] && return 0
+    done
+    return 1
+)
 
 install_unix_gh() (
-    local url="$1" member="$2"
+    url="$1" member="$2"
     # The directory lock is released when the installer and its children exit.
     if command -v flock >/dev/null 2>&1; then
         flock -x 9 || return 1
     else
         perl -MFcntl=LOCK_EX -e 'flock(STDIN, LOCK_EX) or die "flock: $!\n"' <&9 || return 1
     fi
-    if [[ -x "$binary" ]]; then
+    if [ -x "$binary" ]; then
         return 0
     fi
 
-    extract_gh "$url" "${extractor[@]}" "$member" > "$binary" &&
-        [[ -s "$binary" ]] && chmod +x "$binary"
+    case "$extension" in
+        tar.gz) set -- tar -xOzf - ;;
+        zip) set -- /usr/bin/tar -xOf - ;;
+    esac
+    extract_gh "$url" "$@" "$member" > "$binary" &&
+        [ -s "$binary" ] && chmod +x "$binary"
 ) 9< "$bin_dir"
 
-find_windows_gh() {
+find_windows_gh() (
     if command -v gh; then
         return 0
     fi
 
-    local directory candidate
     for directory in "${ProgramW6432:-${ProgramFiles:-C:\Program Files}}" \
         "$(printenv 'ProgramFiles(x86)')"; do
-        if [[ -n "$directory" ]]; then
+        if [ -n "$directory" ]; then
             candidate="$(cygpath -u "$directory")/GitHub CLI/gh.exe"
-            if [[ -x "$candidate" ]]; then
+            if [ -x "$candidate" ]; then
                 echo "$candidate"
                 return 0
             fi
         fi
     done
     return 1
-}
+)
 
 version=2.106.1
 bin_dir="${XDG_DATA_HOME:-$HOME/.local/share}/openmind/bin"
@@ -54,12 +67,10 @@ case "$(uname -s)" in
     Linux)
         platform=linux
         extension=tar.gz
-        extractor=(tar -xOzf -)
         ;;
     Darwin)
         platform=macOS
         extension=zip
-        extractor=(/usr/bin/tar -xOf -)
         ;;
     MINGW*|MSYS*|CYGWIN*)
         platform=windows
@@ -70,7 +81,7 @@ case "$(uname -s)" in
         ;;
 esac
 
-if [[ -x "$binary" ]]; then
+if [ -x "$binary" ]; then
     exec "$binary" "$@"
 fi
 
@@ -81,10 +92,10 @@ case "$(uname -m)" in
     armv6l|armv7l) arch=armv6 ;;
 esac
 
-if [[ -n "$platform" && -n "$arch" ]]; then
+if [ -n "$platform" ] && [ -n "$arch" ]; then
     asset="gh_${version}_${platform}_${arch}"
     url="https://github.com/cli/cli/releases/download/v$version/$asset.$extension"
-    if [[ "$platform" == windows ]]; then
+    if [ "$platform" = windows ]; then
         if command -v winget >/dev/null 2>&1; then
             winget install --id GitHub.cli --exact --source winget >&2
         fi
