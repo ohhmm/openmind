@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 set -x
 
@@ -32,13 +32,10 @@ echo "Main branch commit: $MAIN_COMMIT"
 
 # Get all local branches
 echo "Getting list of local branches..."
-BRANCHES=()
-while IFS= read -r branch; do
-    BRANCHES+=("$branch")
-done < <("$GIT_EXECUTABLE" for-each-ref --format='%(refname:short)' refs/heads/)
+BRANCHES=$("$GIT_EXECUTABLE" for-each-ref --format='%(refname:short)' refs/heads/)
 
 # Rebase each branch onto main
-for branch in "${BRANCHES[@]}"; do
+for branch in $BRANCHES; do
     if [ "$branch" != "main" ]; then
         echo "Processing branch: $branch"
         if "$GIT_EXECUTABLE" checkout "$branch"; then
@@ -50,18 +47,16 @@ for branch in "${BRANCHES[@]}"; do
             echo "Found merge base ${MERGE_BASE} between $branch and main"
 
             # Get list of commits unique to this branch
-            UNIQUE_COMMITS=()
-            while IFS= read -r commit; do
-                UNIQUE_COMMITS+=("$commit")
-            done < <("$GIT_EXECUTABLE" rev-list --reverse "${MERGE_BASE}".."${branch}")
+            UNIQUE_COMMITS=$("$GIT_EXECUTABLE" rev-list --reverse "${MERGE_BASE}".."${branch}")
+            set -- $UNIQUE_COMMITS
 
-            echo "Found ${#UNIQUE_COMMITS[@]} unique commits in $branch"
+            echo "Found $# unique commits in $branch"
 
             # Reset branch to main
             if "$GIT_EXECUTABLE" reset --hard main; then
                 # Cherry-pick each commit
                 FAILED=0
-                for commit in "${UNIQUE_COMMITS[@]}"; do
+                for commit do
                     if ! "$GIT_EXECUTABLE" cherry-pick "$commit"; then
                         echo "Conflict detected while cherry-picking $commit"
                         "$GIT_EXECUTABLE" cherry-pick --abort
