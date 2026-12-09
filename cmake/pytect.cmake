@@ -1,4 +1,13 @@
 
+if(OPENMIND_USE_VCPKG AND VCPKG_MANIFEST_MODE)
+    if("python" IN_LIST VCPKG_MANIFEST_FEATURES)
+        set(OPENMIND_VCPKG_PYTHON ON)
+    endif()
+    include(CMakeDependentOption)
+    cmake_dependent_option(OPENMIND_PYTHON_BINDINGS "Build Python bindings" ON
+        OPENMIND_VCPKG_PYTHON OFF)
+endif()
+
 if(NOT Python_EXECUTABLE)
     find_package(Python COMPONENTS Interpreter Development Development.Module Development.Embed)
     if(NOT Python_FOUND AND WIN32 AND EXISTS "$ENV{APPDATA}/Python")
@@ -26,7 +35,7 @@ macro(pymod)
     endif()
     set(LIBRARY_DESTINATION "lib/python${PYTHON_DESTINATION_VERSION}/site-packages")
     mod(${ARGN}
-        Python::Python
+        Python::Module
         Boost::Python
         )
     set_target_properties(${this_target} PROPERTIES

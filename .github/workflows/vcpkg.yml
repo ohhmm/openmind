@@ -72,7 +72,7 @@ jobs:
       if: runner.os == 'macOS'
       env:
         VCPKG_PYTHON3: $(which python3)
-        OS_SPECIFIC_CONFIGURE_FLAGS: -DOPENMIND_BUILD_PYTHON_BINDINGS=OFF
+        OS_SPECIFIC_CONFIGURE_FLAGS: -DOPENMIND_PYTHON_BINDINGS=OFF
       uses: nick-fields/retry@v4
       with:
         timeout_minutes: 10
@@ -125,8 +125,8 @@ jobs:
       if: runner.os == 'Windows'
       env:
         VCPKG_PYTHON3: $(which python3)
-        OS_SPECIFIC_CONFIGURE_FLAGS: -DOPENMIND_BUILD_PYTHON_BINDINGS=OFF
-      run: echo "OS_SPECIFIC_CONFIGURE_FLAGS=-DOPENMIND_BUILD_PYTHON_BINDINGS=OFF" >> $env:GITHUB_ENV
+        OS_SPECIFIC_CONFIGURE_FLAGS: -DOPENMIND_PYTHON_BINDINGS=OFF
+      run: echo "OS_SPECIFIC_CONFIGURE_FLAGS=-DOPENMIND_PYTHON_BINDINGS=OFF" >> $env:GITHUB_ENV
 
     - name: Show vcpkg baseline
       shell: bash
@@ -148,7 +148,7 @@ jobs:
       with:
         timeout_minutes: 50
         max_attempts: 3
-        command: cmake -B ${{github.workspace}}/build -G "Ninja Multi-Config" -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake ${{ env.VCPKG_TARGET_TRIPLET_CMAKE_PARAM }} ${{ env.OS_SPECIFIC_CONFIGURE_FLAGS }} -DOPENMIND_USE_VCPKG=ON -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install
+        command: cmake -B ${{github.workspace}}/build -G "Ninja Multi-Config" -DCMAKE_MAKE_PROGRAM=ninja -DCMAKE_TOOLCHAIN_FILE=${{github.workspace}}/vcpkg/scripts/buildsystems/vcpkg.cmake ${{ env.VCPKG_TARGET_TRIPLET_CMAKE_PARAM }} ${{ env.OS_SPECIFIC_CONFIGURE_FLAGS }} ${{ matrix.configure-flags }} -DOPENMIND_USE_VCPKG=ON -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -DCMAKE_INSTALL_PREFIX=${{github.workspace}}/install
 
     - name: Show vcpkg manifest install log
       if: failure() && steps.configure.outcome == 'failure'

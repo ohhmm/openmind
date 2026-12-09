@@ -11,11 +11,12 @@ Python bindings can be enabled during the build process:
 
 [source,bash]
 ----
-cmake -B build -DOPENMIND_BUILD_PYTHON_BINDINGS=ON
+cmake -B build -DOPENMIND_PYTHON_BINDINGS=ON
 cmake --build build
 ----
 
 This will generate the Python modules in the build directory.
+In vcpkg manifest mode, also pass `-DVCPKG_MANIFEST_FEATURES=python` to the configure command.
 
 == Usage Example
 
@@ -93,8 +94,8 @@ The `compi_lambda` method supports up to 10 variables. For expressions with more
 
 == Implementation Details
 
-The Python bindings are implemented using Boost.Python and are built when the `OPENMIND_BUILD_PYTHON_BINDINGS` CMake option is enabled. The bindings are defined in the `omnn/variable` directory.
+The Python bindings are implemented using Boost.Python and are built when the `OPENMIND_PYTHON_BINDINGS` CMake option is enabled. The bindings are defined in the `omnn/variable` directory.
 
 === Conditional Compilation
 
-Python bindings are wrapped with `#ifdef OPENMIND_BUILD_PYTHON_BINDINGS` directives to ensure they are only compiled when Python development headers are available. This allows the codebase to build successfully even in environments without Python support.
+Python bindings are wrapped with `#ifdef OPENMIND_PYTHON_BINDINGS` directives to ensure they are only compiled when Python development headers are available. This allows the codebase to build successfully even in environments without Python support.
