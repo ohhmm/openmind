@@ -1,4 +1,3 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
+#!/bin/sh
+SCRIPT_DIR=`dirname "$0"`
 git -C "$SCRIPT_DIR" symbolic-ref --quiet --short HEAD

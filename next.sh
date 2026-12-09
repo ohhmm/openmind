@@ -1,4 +1,2 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd $SCRIPT_DIR &&
-    exec ./start.sh resolve issue marked next
+#!/bin/sh
+exec `dirname "$0"`/start.sh resolve issue marked next
