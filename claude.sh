@@ -1,5 +1,5 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR=`dirname "$0"`
 
 CLAUDE_CMD=claude
 CLAUDE_HOME="$HOME"
@@ -27,6 +27,12 @@ if ! command -v "$CLAUDE_CMD" >/dev/null 2>&1; then
     exit 1
 fi
 
+if ! curl -Is --connect-timeout 2 google.com > /dev/null 2>&1; then
+    echo "No internet connection detected. Running harness.sh instead."
+    HARNESS=claude time ./harness.sh "$@"
+    exit $?
+fi
+
 # Set LMSTUDIO_MODEL to a model ID served by LM Studio.
 if [ -n "${LMSTUDIO_MODEL:-}" ]; then
     export ANTHROPIC_BASE_URL="${LMSTUDIO_BASE_URL:-http://localhost:1234}"
@@ -37,6 +43,6 @@ if [ -n "${LMSTUDIO_MODEL:-}" ]; then
     set -- --model "$LMSTUDIO_MODEL" "$@"
 fi
 
-INSTRUCTION="$(<"$SCRIPT_DIR/instruction.txt")"
+INSTRUCTION="$(cat "$SCRIPT_DIR/instruction.txt")"
 cd "$SCRIPT_DIR" &&
     exec ./caffeinate.sh "$CLAUDE_CMD" --append-system-prompt "$INSTRUCTION" "$@"
