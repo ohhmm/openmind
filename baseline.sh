@@ -1,10 +1,11 @@
-#!/usr/bin/env bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 
-manifest=$(< "$SCRIPT_DIR/vcpkg.json")
-baseline='[{,][[:space:]]*"builtin-baseline"[[:space:]]*:[[:space:]]*"([0-9a-fA-F]{40})"[[:space:]]*[,}]'
-if [[ $manifest =~ $baseline ]]; then
-    printf '%s\n' "${BASH_REMATCH[1]}"
+manifest=$(tr '\n' ' ' < "$SCRIPT_DIR/vcpkg.json") || exit 1
+baseline=$(printf '%s\n' "$manifest" | sed -n 's/.*[{,][[:space:]]*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-fA-F]\{40\}\)"[[:space:]]*[,}].*/\1/p')
+if [ -n "$baseline" ]; then
+    printf '%s\n' "$baseline"
 else
     printf '%s\n' 'builtin-baseline must be a 40-digit Git SHA' >&2
     exit 1
