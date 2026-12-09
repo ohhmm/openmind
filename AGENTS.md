@@ -3,7 +3,7 @@
 - Behave
 - Missbehaving strictly prohibited
 - Keep statements consistent with reality
-- Read this file and all documents it references recursively before starting work.
+- Read and allways follow this file and all documents it references recursively.
 - Always think about the goal of request. Identify it before choosing an approach, use it to guide decisions, and verify it reached.
 - Apply Occam's razor wherever possible. Start with the simplest plausible explanation and verify it against evidence. When choosing an approach, first minimize the effort required of users, then choose the simplest implementation that satisfies current and likely future requirements.
 - After a recoverable failure, try applicable fallbacks in priority order until the operation succeeds or the available options are exhausted.
@@ -51,6 +51,7 @@
 - put `then` to new line for multi-condition `if`
 - prefer '||' over 'elsif'
 - avoid unneccessary cd
+- prefer bash-string over bash-array
 - exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
 - Input environment variables that used with the script should be declared in the begining with default values when applicable 
 
