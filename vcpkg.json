@@ -26,9 +26,12 @@
       "host": true
     },
     "tbb",
+    "boost-asio",
+    "boost-beast",
     "boost-chrono",
     "boost-compute",
     "boost-date-time",
+    "boost-dll",
     "boost-filesystem",
     {
       "name": "boost-iostreams",
@@ -39,16 +42,20 @@
         "zstd"
       ]
     },
-    "boost",
-    "boost-compute",
     "boost-gil",
     "boost-json",
+    "boost-lambda2",
+    "boost-locale",
+    "boost-lockfree",
+    "boost-log",
+    "boost-math",
     "boost-multiprecision",
     "boost-process",
     "boost-program-options",
-    "boost-python",
+    "boost-rational",
     "boost-redis",
     "boost-serialization",
+    "boost-stacktrace",
     "boost-system",
     "boost-test",
     "boost-thread",
@@ -62,6 +69,13 @@
     "openssl",
     "tbb"
   ],
+  "features": {
+    "python": {
+      "description": "Build OpenMind's Python bindings",
+      "dependencies": ["boost-python"]
+    }
+  },
+  "default-features": ["python"],
   "overrides": [
     {
       "name": "libbacktrace",

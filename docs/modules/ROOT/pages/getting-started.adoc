@@ -55,7 +55,7 @@ To enable Python bindings during build:
 
 [source,bash]
 ----
-cmake -B build -DOPENMIND_BUILD_PYTHON_BINDINGS=ON
+cmake -B build -DOPENMIND_PYTHON_BINDINGS=ON
 cmake --build build
 ----
 

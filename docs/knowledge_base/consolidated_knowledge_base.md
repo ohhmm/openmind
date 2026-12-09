@@ -231,7 +231,7 @@ jobs:
 - Exposes mathematical operations to Python scripts
 - Allows seamless integration of OpenMind's functionality into Python workflows
 - Supports mathematical operations, neural networks, and extrapolator functionality
-- Built when the `OPENMIND_BUILD_PYTHON_BINDINGS` CMake option is enabled
+- Built when the `OPENMIND_PYTHON_BINDINGS` CMake option is enabled
 
 ### 2. Memory Management:
 - Custom allocators
