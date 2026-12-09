@@ -1,8 +1,9 @@
-#!/bin/bash
+#!/bin/sh
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 
-TRUST_ARGS=()
+TRUST_CONFIG=
 case "${1:-}" in
     -y|--yes)
         PROJECT_PATH="$(cd "$SCRIPT_DIR" && pwd -P)" || exit 1
@@ -12,9 +13,8 @@ case "${1:-}" in
                 PROJECT_PATH="$(printf '%s' "$PROJECT_PATH" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
                 ;;
         esac
-        PROJECT_PATH="${PROJECT_PATH//\\/\\\\}"
-        PROJECT_PATH="${PROJECT_PATH//\"/\\\"}"
-        TRUST_ARGS=(-c "projects={\"$PROJECT_PATH\"={trust_level=\"trusted\"}}")
+        PROJECT_PATH=$(printf '%s' "$PROJECT_PATH" | sed 's/\\/\\\\/g; s/"/\\"/g')
+        TRUST_CONFIG="projects={\"$PROJECT_PATH\"={trust_level=\"trusted\"}}"
         shift
         ;;
 esac
@@ -57,11 +57,18 @@ if ! command -v "$CODEX_CMD" >/dev/null 2>&1; then
     exit 1
 fi
 
-INSTRUCTION="$(<"$SCRIPT_DIR/instruction.txt")"
+INSTRUCTION="$(cat "$SCRIPT_DIR/instruction.txt")"
 cd "$SCRIPT_DIR" || exit 1
 if [ "${1:-}" = --exec ]; then
     PROMPT="${2?--exec requires a prompt}"
     shift 2
-    exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec "$@" -- "$INSTRUCTION"$'\n\n'"$PROMPT"
+    set -- exec "$@" -- "$INSTRUCTION
+
+$PROMPT"
+else
+    set -- "$INSTRUCTION" "$@"
 fi
-exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" "$INSTRUCTION" "$@"
+if [ -n "$TRUST_CONFIG" ]; then
+    set -- -c "$TRUST_CONFIG" "$@"
+fi
+exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "$@"
