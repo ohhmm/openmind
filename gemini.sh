@@ -1,9 +1,10 @@
-#!/bin/bash
+#!/bin/sh
 
 # Simple wrapper to invoke Google Gemini model via API if API key is set.
 # Falls back to the project's generic do.sh script.
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 INPUT="${*:-Hi}"
 
 # If a Gemini API key is provided, call the model directly.
