@@ -1,10 +1,12 @@
-#!/bin/bash
+#!/bin/sh
+set -e
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT=$(dirname "$0") || exit 1
+ROOT=$(CDPATH='' cd "$ROOT/../.." && pwd) || exit 1
 TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
+trap 'rm -rf "$TMP_DIR"' 0
 
-bash -n "$ROOT/copilot.sh"
+sh -n "$ROOT/copilot.sh"
 cat > "$TMP_DIR/copilot" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$PWD" "$@" > "$COPILOT_TEST_LOG"
