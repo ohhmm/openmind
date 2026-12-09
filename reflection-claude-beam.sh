@@ -1,9 +1,11 @@
 #!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR=`dirname "$0"`
 MODEL=Beam-1.0-501B-A23B
 reflection_key=${REFLECTION_API_KEY:-}
-if [[ -z $reflection_key && -r "$HOME/.mirror/reflection_api_key" ]]; then
-   reflection_key=$(< "$HOME/.mirror/reflection_api_key")
+if [ -z "$reflection_key" ] &&
+   [ -r "$HOME/.mirror/reflection_api_key" ]
+then
+   reflection_key=$(cat "$HOME/.mirror/reflection_api_key")
 fi
 : "${reflection_key:?Set REFLECTION_API_KEY or sign in to Reflection with Mirror}"
 unset REFLECTION_API_KEY
@@ -11,13 +13,13 @@ unset REFLECTION_API_KEY
 proxy_dir=$(mktemp -d)
 proxy_pid=
 cleanup() {
-   if [[ -n $proxy_pid ]]; then
+   if [ -n "$proxy_pid" ]; then
       kill "$proxy_pid" 2>/dev/null || true
       wait "$proxy_pid" 2>/dev/null || true
    fi
    rm -rf -- "$proxy_dir"
 }
-trap cleanup EXIT
+trap cleanup 0
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -38,7 +40,8 @@ YAML
 # Let Uvicorn bind an available port atomically for each session.
 port=${REFLECTION_PROXY_PORT:-0}
 unset ANTHROPIC_BASE_URL
-export ANTHROPIC_AUTH_TOKEN="sk-$(openssl rand -hex 32)"
+ANTHROPIC_AUTH_TOKEN="sk-$(openssl rand -hex 32)"
+export ANTHROPIC_AUTH_TOKEN
 export ANTHROPIC_API_KEY=
 export NO_PROXY="127.0.0.1${NO_PROXY:+,$NO_PROXY}"
 export no_proxy="127.0.0.1${no_proxy:+,$no_proxy}"
@@ -50,25 +53,28 @@ PYTHONIOENCODING=utf-8 REFLECTION_API_KEY="$reflection_key" LITELLM_MASTER_KEY="
 proxy_pid=$!
 unset reflection_key
 
-for ((attempt = 0; attempt < 180; ++attempt)); do
+attempt=0
+while [ "$attempt" -lt 180 ]; do
    if ! kill -0 "$proxy_pid" 2>/dev/null; then
       cat "$proxy_dir/proxy.log" >&2
       exit 1
    fi
    # Use the bound address reported by this session's proxy.
    proxy_url=$(sed -nE 's/.*Uvicorn running on (http:\/\/127\.0\.0\.1:[0-9]+) .*/\1/p' "$proxy_dir/proxy.log")
-   if [[ -n $proxy_url ]] && curl -fs --max-time 1 -o /dev/null -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" "$proxy_url/v1/models"; then
+   if [ -n "$proxy_url" ] &&
+      curl -fs --max-time 1 -o /dev/null -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" "$proxy_url/v1/models"
+   then
       export ANTHROPIC_BASE_URL="$proxy_url"
       export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
       export ANTHROPIC_DEFAULT_OPUS_MODEL=$MODEL ANTHROPIC_DEFAULT_SONNET_MODEL=$MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL=$MODEL
       export API_TIMEOUT_MS=1800000
-      cd "$SCRIPT_DIR"
-      ./caffeinate.sh claude --model "$MODEL" "$@"
+      "$SCRIPT_DIR"/caffeinate.sh claude --model "$MODEL" "$@"
       exit
    fi
    sleep 1
+   attempt=$((attempt + 1))
 done
 
 cat "$proxy_dir/proxy.log" >&2
-printf '%s\n' 'Timed out waiting for the local Reflection proxy' >&2
+echo 'Timed out waiting for the local Reflection proxy' >&2
 exit 1
