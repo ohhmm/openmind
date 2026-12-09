@@ -1,18 +1,18 @@
-#!/bin/bash
+#!/bin/sh
 
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 
 CMAKE_CMD="cmake"
 CMAKE_VERSION="${CMAKE_VERSION:-4.4.4}"
 
 is_executable() {
     [ -n "${1:-}" ] || return 1
-    if [[ "$1" == */* ]]; then
-        [ -f "$1" ] && [ -x "$1" ]
-    else
-        command -v "$1" >/dev/null 2>&1
-    fi
+    case "$1" in
+        */*) [ -f "$1" ] && [ -x "$1" ] ;;
+        *) command -v "$1" >/dev/null 2>&1 ;;
+    esac
 }
 
 ensure_cmake() {
@@ -124,10 +124,9 @@ cmake_linux_arch() {
     esac
 }
 
-install_cmake_from_archive() {
+install_cmake_from_archive() (
     # $1: archive slug, $2: extension, $3: install parent, $4: expected entry hint
-    local slug="$1" extension="$2" parent="$3" hint="$4"
-    local url archive tmp extracted app binary
+    slug="$1" extension="$2" parent="$3"
     url="https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-${slug}.${extension}"
     archive="$(mktemp).${extension}"
     tmp="$(mktemp -d)"
@@ -149,9 +148,8 @@ install_cmake_from_archive() {
     binary="$(find "$tmp" -type f -name 'cmake' -o -type f -name 'cmake.exe' | head -n 1)"
     if [ -n "$binary" ]; then
         extracted="$(dirname "$(dirname "$binary")")"
-        local name
         name="$(basename "$extracted")"
-        rm -rf "$parent/$name"
+        rm -rf "${parent:?}/${name:?}"
         mv "$extracted" "$parent/$name"
         if [ -x "$parent/$name/bin/cmake" ]; then
             ln -sf "$parent/$name/bin/cmake" "${HOME}/.local/bin/cmake" 2>/dev/null || true
@@ -161,7 +159,7 @@ install_cmake_from_archive() {
 
     echo "Downloaded CMake archive but could not locate executable" >&2
     return 1
-}
+)
 
 ensure_cmake
 exec "$CMAKE_CMD" "$@"
