@@ -1,5 +1,6 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 MODEL=@cf/openai/gpt-oss-120b
 : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
 : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN}"
@@ -9,13 +10,13 @@ unset CLOUDFLARE_API_TOKEN
 proxy_dir=$(mktemp -d) || exit 1
 proxy_pid=
 cleanup() {
-   if [[ -n $proxy_pid ]]; then
+   if [ -n "$proxy_pid" ]; then
       kill "$proxy_pid" 2>/dev/null || true
       wait "$proxy_pid" 2>/dev/null || true
    fi
    rm -rf -- "$proxy_dir"
 }
-trap cleanup EXIT
+trap cleanup 0
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -72,14 +73,15 @@ PYTHONIOENCODING=utf-8 CLOUDFLARE_API_TOKEN="$cloudflare_token" \
 proxy_pid=$!
 unset cloudflare_token
 
-for ((attempt = 0; attempt < 180; ++attempt)); do
+attempt=0
+while [ "$attempt" -lt 180 ]; do
    if ! kill -0 "$proxy_pid" 2>/dev/null; then
       cat "$proxy_dir/proxy.log" >&2
       exit 1
    fi
    # Use the bound address reported by this session's proxy.
    proxy_url=$(sed -nE 's/.*Uvicorn running on (http:\/\/127\.0\.0\.1:[0-9]+) .*/\1/p' "$proxy_dir/proxy.log")
-   if [[ -n $proxy_url ]] && curl -fs --max-time 1 -o /dev/null -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" "$proxy_url/v1/models"; then
+   if [ -n "$proxy_url" ] && curl -fs --max-time 1 -o /dev/null -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" "$proxy_url/v1/models"; then
       export ANTHROPIC_BASE_URL="$proxy_url"
       export CLAUDE_CODE_MAX_CONTEXT_TOKENS=128000
       export ANTHROPIC_DEFAULT_OPUS_MODEL=$MODEL ANTHROPIC_DEFAULT_SONNET_MODEL=$MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL=$MODEL
@@ -89,6 +91,7 @@ for ((attempt = 0; attempt < 180; ++attempt)); do
       exit
    fi
    sleep 1
+   attempt=$((attempt + 1))
 done
 
 cat "$proxy_dir/proxy.log" >&2
