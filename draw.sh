@@ -1,7 +1,8 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 
 INPUT_FILE="${1:-$SCRIPT_DIR/input.txt}"
 BUILD_DIR="${BUILD_DIR:-$SCRIPT_DIR/build}"
