@@ -1,5 +1,6 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 INPUT=--
 MODEL="${OLLAMA_MODEL:-nvidia/nemotron-3.5-super-vl}"
 CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
@@ -11,7 +12,7 @@ export CLAUDE_CODE_MAX_CONTEXT_TOKENS ANTHROPIC_DEFAULT_OPUS_MODEL API_TIMEOUT_M
 
 
 if [ "$#" -ne 0 ]; then
-   INPUT="-- $@"
+   INPUT="-- $*"
 fi
 
 cd "$SCRIPT_DIR" &&
