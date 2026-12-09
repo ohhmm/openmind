@@ -1,8 +1,7 @@
-#!/bin/bash
+#!/bin/sh
 
-set -o pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 OS="$(uname -s 2>/dev/null || printf 'Unknown')"
 COPILOT_PREFIX="${COPILOT_PREFIX:-$HOME/.local}"
 COPILOT_CMD=copilot
@@ -49,10 +48,12 @@ if ! resolve_copilot; then
         Darwin*|Linux*)
             COPILOT_BIN="$COPILOT_PREFIX/bin"
             if command -v curl >/dev/null 2>&1; then
-                curl -fsSL https://gh.io/copilot-install | PREFIX="$COPILOT_PREFIX" PATH="$COPILOT_BIN:$PATH" bash
+                COPILOT_INSTALLER=$(curl -fsSL https://gh.io/copilot-install) &&
+                    printf '%s\n' "$COPILOT_INSTALLER" | PREFIX="$COPILOT_PREFIX" PATH="$COPILOT_BIN:$PATH" bash
                 COPILOT_CMD="$COPILOT_BIN/copilot"
             elif command -v wget >/dev/null 2>&1; then
-                wget -qO- https://gh.io/copilot-install | PREFIX="$COPILOT_PREFIX" PATH="$COPILOT_BIN:$PATH" bash
+                COPILOT_INSTALLER=$(wget -qO- https://gh.io/copilot-install) &&
+                    printf '%s\n' "$COPILOT_INSTALLER" | PREFIX="$COPILOT_PREFIX" PATH="$COPILOT_BIN:$PATH" bash
                 COPILOT_CMD="$COPILOT_BIN/copilot"
             elif command -v brew >/dev/null 2>&1; then
                 brew install --cask copilot-cli
