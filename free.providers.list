@@ -1,0 +1,88 @@
+# Verified free-plan subset of providers.list; checked: 2026-12-09.
+# One provider ID per non-comment line, sorted alphabetically.
+# Includes recurring hosted API allowances, selected free models, and free OAuth integrations; stay within eligible quotas.
+# Scope: ongoing free access; trial credits, temporary promotions, and paid subscriptions are separate offers.
+# Entries reflect verified official terms; coverage expands as further providers are verified.
+# Free access may have regional, verification, data-use, and noncommercial restrictions; terms can change.
+# Local alternatives: atomic-chat, lmstudio, ollama, qvac, vllm; use your own hardware and comply with model licenses.
+# Local sources: https://atomic.chat https://lmstudio.ai/pricing https://ollama.com/pricing https://qvac.tether.io https://github.com/vllm-project/vllm/blob/main/LICENSE
+
+# China Token Factory has a daily free allowance for development and experimentation; production and resale restricted.
+# https://amd-aim.github.io/radeon-cloud-docs/guides/token-factory/
+amd
+
+# Free accounts receive an hourly token allowance; published limits vary across the official page.
+# https://cheapllm.shop/ https://cheapllm.shop/docs
+cheapllm
+
+# Daily free Workers AI allocation; select models available on Workers Free.
+# https://developers.cloudflare.com/workers-ai/platform/pricing/
+cloudflare-workers-ai
+
+# Monthly free API allowance for audio; this is an audio service rather than a coding chat model.
+# https://elevenlabs.io/pricing/api https://elevenlabs.io/pricing
+elevenlabs
+
+# Selected Flash models have free API usage on the subscription-free pay-as-you-go plan; optional tools may cost extra.
+# https://empiriolabs.ai/pricing https://docs.empiriolabs.ai/billing-credits
+empiriolabs
+
+# Copilot Free entitlement connects through OpenCode device OAuth; plan-specific model and usage limits apply.
+# https://opencode.ai/docs/providers/ https://docs.github.com/en/copilot/get-started/plans
+github-copilot
+
+# Free API tier for selected models; availability and data-use terms apply.
+# https://aistudio.google.com/docs/pricing
+google
+
+# Free API plan with model-specific per-minute and daily quotas.
+# https://console.groq.com/docs/rate-limits
+groq
+
+# Designated free open models have a daily allowance; signup trial calls are a separate offer.
+# https://inferall.ai https://inferall.ai/docs
+inferall
+
+# Daily free-model API allowance for new accounts with zero balance; select a :free model.
+# https://kenari.id/docs/free-models
+kenari
+
+# Free model routes have an hourly per-IP quota for anonymous and authenticated requests; available models change.
+# https://kilo.ai/docs/gateway/usage-and-billing https://kilo.ai/docs/gateway/models-and-providers
+kilo
+
+# Free registration provides daily quotas for selected API models; quotas depend on model and account tier.
+# https://www.meganova.ai/pricing https://docs.meganova.ai/tiers.md
+meganova
+
+# Daily login credits fund inference; requires linked Alibaba Cloud account, real-name verification, and verified email.
+# https://www.modelscope.cn/docs/model-service/API-Inference/intro.md https://www.modelscope.cn/docs/magicube/intro.md
+modelscope
+
+# Free-model API requests with daily limits; select a :free model.
+# https://openrouter.ai/docs/api/reference/limits
+openrouter
+
+# Unpaid workspaces can use free routes with an established linked GitHub account; daily and minute quotas apply.
+# https://docs.orcarouter.ai/routing/free-models.md
+orcarouter
+
+# Free plan includes daily requests to designated free models; paid models have separate billing.
+# https://www.requesty.ai/pricing https://www.requesty.ai/solution/llm-routing/models
+requesty
+
+# China service lists selected models with free input and output; model capabilities and verification rules apply.
+# https://siliconflow.cn/pricing
+siliconflow-cn
+
+# Monthly free AI Gateway credits for eligible models; purchasing credits switches to the paid tier.
+# https://vercel.com/docs/ai-gateway/pricing
+vercel
+
+# Standard API lists selected Flash models with free input and output; Coding Plan is a separate subscription.
+# https://docs.z.ai/guides/overview/pricing
+zai
+
+# China standard API lists selected Flash models with free input and output; account eligibility rules apply.
+# https://docs.bigmodel.cn/cn/guide/start/pricing
+zhipuai
