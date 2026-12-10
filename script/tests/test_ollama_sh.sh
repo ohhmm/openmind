@@ -1,8 +1,10 @@
-#!/bin/bash
+#!/bin/sh
+set -e
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-bash -n "$ROOT/ollama.sh"
+ROOT=$(dirname "$0") || exit 1
+ROOT=$(CDPATH='' cd "$ROOT/../.." && pwd) || exit 1
+sh -n "$ROOT/ollama.sh"
 grep -Fq '/Applications/Ollama.app/Contents//Resources/ollama' "$ROOT/ollama.sh"
 grep -Fq '/Applications/Ollama.app/Contents/Resources/ollama' "$ROOT/ollama.sh"
-grep -Fq 'OLLAMA_MODELS' "$ROOT/ollama.sh"
+grep -Fq 'OLLAMA_MODELS' "$ROOT/harness.sh"
 echo "ollama.sh smoke checks passed"
