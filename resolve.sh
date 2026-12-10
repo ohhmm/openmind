@@ -1,5 +1,6 @@
 #!/bin/sh
 SCRIPT_DIR=`dirname "$0"`
+echo SCRIPT_DIR=$SCRIPT_DIR
 
 unmerged=$(git -C "$SCRIPT_DIR" ls-files --unmerged)
 if [ -n "$unmerged" ]; then
@@ -16,7 +17,7 @@ without committing, pushing, continuing, or aborting it.'
       printf '%s\n' "$launcher" | sh -n
       sh -c "$launcher" "$SCRIPT_DIR"/do.sh "$request"
    else
-      "$SCRIPT_DIR"/do.sh "$request"
+      "$SCRIPT_DIR"/do.sh -- "$request"
    fi
    unmerged=$(git -C "$SCRIPT_DIR" ls-files --unmerged)
    if [ -n "$unmerged" ]; then
