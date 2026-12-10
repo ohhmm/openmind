@@ -149,5 +149,8 @@ jobs:
       run: ctest --timeout 3200 -C Release -j `sysctl -n hw.ncpu` -E "ts|Dirac" --output-on-failure
     - name: Dirac tests (if secrets provided)
       if: steps.dirac.outputs.configured == 'true'
+      env:
+        BOOST_TEST_LOG_LEVEL: message
+        BOOST_TEST_REPORT_LEVEL: detailed
       working-directory: ${{github.workspace}}/build
-      run: ctest --timeout 3200 -C Release -j `sysctl -n hw.ncpu` -R "^DiracClient_test$" --no-tests=error --output-on-failure
+      run: ctest --timeout 3200 -C Release -j `sysctl -n hw.ncpu` -R "^DiracClient_test$" --no-tests=error --verbose
