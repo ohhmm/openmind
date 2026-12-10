@@ -167,8 +167,10 @@ jobs:
       env:
         QCI_TOKEN: ${{ secrets.QCI_TOKEN }}
         QCI_API_URL: ${{ secrets.QCI_API_URL || 'https://api.qci-prod.com' }}
+        BOOST_TEST_LOG_LEVEL: message
+        BOOST_TEST_REPORT_LEVEL: detailed
       working-directory: ${{github.workspace}}/build
-      run: ctest -C ${{ matrix.config }} -j 1 -R "^DiracClient_test$" --no-tests=error --output-on-failure
+      run: ctest -C ${{ matrix.config }} -j 1 -R "^DiracClient_test$" --no-tests=error --verbose
 
     - name: Check
       working-directory: ${{github.workspace}}/build
