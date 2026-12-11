@@ -18,6 +18,8 @@ jobs:
       id: dirac
       shell: bash
       run: ./Dirac-check-connection.sh
+      continue-on-error: true
+
     - name: Create Build Dir
       run: cmake -E make_directory ${{github.workspace}}/build
     - name: Pre-Install Boost, LevelDB
@@ -48,7 +50,6 @@ jobs:
     - name: Configure
       working-directory: ${{github.workspace}}/build
       run: |
-        nvidia-smi || true
         cmake ${{github.workspace}} -GXcode -DOPENMIND_USE_VCPKG=OFF -DOPENMIND_BUILD_SAMPLES=OFF -DOPENMIND_BUILD_TESTS=ON -DOPENMIND_USE_OpenSSL=ON -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)" -DOPENMIND_BUILD_3RD_PARTY_TESTS=NO -Dleveldb_TAG:STRING="1.23" -DOPENMIND_MATH_USE_LEVELDB_CACHE=OFF -DOPENMIND_STORAGE_LEVELDB=OFF
     - name: Install prerequisites
       working-directory: ${{github.workspace}}/build
