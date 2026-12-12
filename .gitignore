@@ -70,3 +70,4 @@ CMakeLists.txt.user.*
 /*/cmake_install.cmake
 /out/
 /task*
+/*.env
