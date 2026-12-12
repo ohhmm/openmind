@@ -13,6 +13,7 @@ jobs:
   create-devin-session:
     runs-on: macos
     env:
+      CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
       REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
     steps:
@@ -75,8 +76,9 @@ jobs:
       - name: Run Claude RCA
         id: claude-rca
         env:
-          ISSUE_PAYLOAD: ${{ steps.issue-content.outputs.payload }}
+          CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_PAYLOAD: ${{ steps.issue-content.outputs.payload }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OLLAMA_MODEL: ${{ env.OLLAMA_MODEL }}
         run: |

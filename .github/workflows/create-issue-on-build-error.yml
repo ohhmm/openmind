@@ -9,6 +9,7 @@ on:
 jobs:
   create-issue:
     env:
+      CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
       REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
     if: ${{ github.event.workflow_run.conclusion == 'failure' && !startsWith(github.event.workflow_run.head_branch, 'ci-workflow-fix/') }}
@@ -45,6 +46,7 @@ jobs:
 
       - name: Post Claude RCA comment
         env:
+          CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}

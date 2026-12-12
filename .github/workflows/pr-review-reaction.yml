@@ -55,6 +55,7 @@ jobs:
 
       - name: Run review prompt
         env:
+          CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
           REVIEW_PROMPT: ${{ github.event.comment.body }}
           ANTHROPIC_DEFAULT_OPUS_MODEL: ${{ secrets.ANTHROPIC_DEFAULT_OPUS_MODEL }}
           ANTHROPIC_BASE_URL: ${{ secrets.ANTHROPIC_BASE_URL }}

@@ -14,6 +14,7 @@ jobs:
   rebase-stale-branch:
     runs-on: macos
     env:
+      CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
       REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
       OLLAMA_MODEL: qwen3.5:9b
@@ -73,6 +74,7 @@ jobs:
       - name: Rebase stale branch with start.sh
         if: steps.select-branch.outputs.branch != ''
         env:
+          CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OLLAMA_MODEL: ${{ env.OLLAMA_MODEL }}
         run: |
