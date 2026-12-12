@@ -50,7 +50,9 @@
 - keep branching minimal
 - prefer `elif` over `if`
 - put `then` to new line for multi-condition `if`
-- prefer '||' over 'elsif'
+- prefer '||' over 'elsif' where resulting code is the same
+- prefer if over "{ .. } || ..."
+- prefer positive under if and negative/error under else
 - avoid unneccessary cd
 - prefer bash-string over bash-array
 - exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
