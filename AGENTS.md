@@ -27,6 +27,8 @@
 - No precision losses, keep precision arbitrary to ensure bugless extensible compatibility
 - In `if` conditions, order checks sorted by likelihood of happening within its context (more likely first).
 - Verify every conditional path works as expected
+- Conditional statements must narrow exactly only intended condition[s], never likely condition[s]
+- Conditional statements should completely cover all situations correctly. Conditional path may have delayed implementation by throwing "IMPLEMENT" until it possible/easier to implement/cover.
 - Avoid empty translation units: when a `.cpp` would otherwise be empty, keep a non-empty anchor symbol in it rather than excluding it from the build, so later additions are not silently dropped.
 - Prefer more general, reusable approaches/rules over narrowly specific ones
 - for naming, prefere narrowing which is better for identification
@@ -56,7 +58,7 @@
 - avoid unneccessary cd
 - prefer bash-string over bash-array
 - exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
-- Input environment variables that used with the script should be declared in the begining with default values when applicable 
+- Input environment variables that used with the script should be declared in the begining with default values when applicable
 
 ## Refactoring
 - Equivalent extraction only: move existing code verbatim; preserve names, order, conditions, paths, and behavior; minimal diff.
