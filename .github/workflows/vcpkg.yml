@@ -75,12 +75,14 @@ jobs:
       if: runner.os == 'macOS'
       env:
         VCPKG_PYTHON3: $(which python3)
+        CXX: $(cmake -L | grep CMAKE_CXX_COMPILER)
       uses: nick-fields/retry@v4
       with:
         timeout_minutes: 10
         max_attempts: 3
         command: |
           echo "VCPKG_PYTHON3=$VCPKG_PYTHON3" >> $GITHUB_ENV
+          echo "CMAKE_CXX_COMPILER=$CMAKE_CXX_COMPILER" >> $GITHUB_ENV
           brew update || brew update || brew update || brew update || brew update
           brew install \
             ninja \
@@ -93,6 +95,7 @@ jobs:
             snappy \
             leveldb \
             rocksdb \
+            texinfo \
             fmt \
             lz4 \
             gh \
