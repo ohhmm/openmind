@@ -18,6 +18,7 @@ MESSAGE
 else
     cd "$SCRIPT_DIR" &&
         exec ./codex.sh "$@" \
+            -c 'model="${CHEAPLLM_FREE_MODEL:-qwen4-35b-a3b}"' \
             -c 'model_provider="cheapllm"' \
             -c 'model_providers.cheapllm={name="CheapLLM",base_url="https://cheapllm.shop/v1",env_key="CHEAPLLM_API_KEY",wire_api="responses"}' \
             -m "${CHEAPLLM_MODEL:-qwen4-35b-a3b}"
