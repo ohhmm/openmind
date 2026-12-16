@@ -20,5 +20,5 @@ MESSAGE
     false
 else
     cd "$SCRIPT_DIR" &&
-        exec ./claude.sh "$@"
+        exec ./claude.sh --fallback-model sonnet "$@"
 fi
