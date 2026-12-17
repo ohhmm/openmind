@@ -1,4 +1,4 @@
-name: Bash Syntax Check
+name: Bash CI
 
 on:
   push:
@@ -16,3 +16,7 @@ jobs:
       - name: Check tracked shell scripts
         shell: bash
         run: git ls-files -z -- '*.sh' | xargs -0 -n 1 bash -n --
+
+      - name: Run bash tests
+        shell: bash
+        run: git ls-files -z script/tests/*.sh | xargs -0 -n1 | bash
