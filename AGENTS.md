@@ -31,7 +31,7 @@
 - Conditional statements should completely cover all situations correctly. Conditional path may have delayed implementation by throwing "IMPLEMENT" until it possible/easier to implement/cover.
 - Avoid empty translation units: when a `.cpp` would otherwise be empty, keep a non-empty anchor symbol in it rather than excluding it from the build, so later additions are not silently dropped.
 - Prefer more general, reusable approaches/rules over narrowly specific ones
-- for naming, prefere narrowing which is better for identification
+- for naming, prefer narrowing which is better for identification
 - Prefer automation over manual work when it preserves correctness and quality.
 - Avoid `dynamic_cast`; prefer compile-time type checks and `static_cast` or explicit polymorphic interfaces.
 - Consider existing helpers for repeated semantic checks; reuse or extend them when doing so improves consistency, readability, and maintainability.
@@ -46,17 +46,18 @@
 - shell scripts should have executable bit enabled (chmod +x)
 - Keep transient data in memory. Don't create temporary files
 - Use Bash for short command wrappers, passthrough params through. Each wrapper has object-like RAII behaviour: 'constructor' is the code preceeding params passthrough into inner command, and 'destructor' is after its execution, processing its result and output
-- prefere echo over printf for bash readability
-- prefere positive IF over early exits/returns
+- Settings through environement to allow the wrapping
+- echo over printf for bash readability
+- positive IF over early exits/returns
 - avoid declaring functions
 - keep branching minimal
-- prefer `elif` over `if`
+- `elif` over `if`
 - put `then` to new line for multi-condition `if`
-- prefer '||' over 'elsif' where resulting code is the same
-- prefer if over "{ .. } || ..."
-- prefer positive under if and negative/error under else
+- '||' over 'elsif' where resulting code is the same
+- if over "{ .. } || ..."
+- positive under if and negative/error under else
 - avoid unneccessary cd
-- prefer bash-string over bash-array
+- bash-string over bash-array
 - exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
 - Input environment variables that used with the script should be declared in the begining with default values when applicable
 
