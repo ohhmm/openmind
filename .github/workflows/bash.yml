@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  bash-syntax-check:
+  bash-ci-checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
