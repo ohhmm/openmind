@@ -54,4 +54,5 @@ if [ "$status2" -eq 0 ]; then
 fi
 
 printf '%s\n' "$output2" >&2
+./status.sh
 exit "$status2"
