@@ -2,7 +2,10 @@ name: Bash CI
 
 on:
   push:
-    paths: ['**.sh']
+    paths: [
+        '**.sh',
+        '.github/workflows/bash.yml'
+        ]
 
 permissions:
   contents: read
@@ -19,4 +22,15 @@ jobs:
 
       - name: Run bash tests
         shell: bash
-        run: git ls-files -z -- 'script/tests/*.sh' | xargs -0 -n 1 bash -c 'echo "Running $0"; "$0"'
+        run: |
+          git ls-files -z -- 'script/tests/*.sh' |
+            xargs -0 -n 1 bash -c '
+              if "$1"; then
+                echo "Passed test $1"
+              else
+                echo " / Failed test $1 \\"
+                bash -x $1
+                echo " \\ Failed test $1 /"
+                exit 1
+              fi
+              ' _
