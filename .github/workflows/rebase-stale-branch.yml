@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   rebase-stale-branch:
-    runs-on: macos
+    runs-on: macos-latest
     env:
       CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
