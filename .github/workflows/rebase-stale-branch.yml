@@ -21,7 +21,7 @@ jobs:
       OLLAMA_FALLBACK_MODEL: qwen3.5:4b
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ollama
         uses: ai-action/setup-ollama@v2

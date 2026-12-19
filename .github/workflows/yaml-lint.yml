@@ -5,10 +5,7 @@ on:
     paths:
       - '**.yml'
       - '**.yaml'
-  pull_request:
-    paths:
-      - '**.yml'
-      - '**.yaml'
+      - '!.git/**'
 
 jobs:
   yaml-lint:
