@@ -31,7 +31,7 @@ jobs:
             core.setOutput('issue_number', issue.number);
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Pre-Install Boost, LevelDB
         uses: nick-fields/retry@v4

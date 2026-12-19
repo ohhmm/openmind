@@ -27,7 +27,7 @@ jobs:
             sudo apt install -y snap libboost-all-dev libboost-python-dev libxss-dev libx11-dev libxcb-screensaver0-dev ocl-icd-opencl-dev libopengl-dev freeglut3-dev libleveldb-dev libsnappy-dev libvulkan-dev liblz4-dev libfmt-dev librocksdb-dev libpython3-all-dev libopencl-clang-21-dev libtbb-dev ninja-build
             sudo snap install gh --classic
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Get issue content
         id: issue-content
         run: |
@@ -107,6 +107,6 @@ jobs:
           gh issue comment "${{ github.event.issue.number }}" --body "Created Devin session: $SESSION_URL"
 
           # check with claude
-          CLAUDE_RESPONSE=$(ollama launch claude --model beam:cloud -- -p "Push new branch with fix for this issue $ESCAPED_PROMPT")
+          CLAUDE_RESPONSE=$(./start.sh "Push new branch with fix for this issue $ESCAPED_PROMPT")
           gh issue comment "${{ github.event.issue.number }}" --body "$CLAUDE_RESPONSE"
 
