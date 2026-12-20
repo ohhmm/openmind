@@ -43,6 +43,7 @@
 
 ## Bash guidelines
 - Keep scripts short and readable. Bash is the choice not for performance. It is for readable IPC programs.
+- The ideal root script is simultaneously a tool, documentation, an example and a reusable skill.
 - shell scripts should have executable bit enabled (chmod +x)
 - Keep transient data in memory. Don't create temporary files
 - Use Bash for short command wrappers, passthrough params through. Each wrapper has object-like RAII behaviour: 'constructor' is the code preceeding params passthrough into inner command, and 'destructor' is after its execution, processing its result and output
@@ -97,3 +98,34 @@ See the full [Git Workflow](docs/knowledge_base/consolidated_knowledge_base.md#g
 ## GitHub Actions
 
 - Use only the latest stable release of each GitHub Action referenced in a workflow.
+
+### Root scripts as shared skills
+
+- Consider root-level .sh scripts executable skills shared by humans and AI
+- Design each skill for discovery, understanding, execution, composition and extension by both humans and AI
+- Make the implementation itself teach how the operation works
+- Prefer self-contained readable commands and pipelines
+- Compose existing skills to express more complex
+- Keep it simple
+- Prefer context discovery over hardcoding into .env
+- Make useful defaults (.env) work without arguments
+- Keep stdout composable, diagnostics on stderr and exit status meaningful
+- stdout is the result channel. Emit only the documented result, in a stable, reusable parsable format, no banners, no prompts, etc
+- Exit code is the outcome channel. Return zero when the operation completed successfully, including when the empty result may be valid. Return nonzero exit code when the script could not produce a valid result.
+- Minimize stderr the diagnostic channel output, that sometimes used for explanations. Diagnostics can be human-readable; callers should not need to parse it to determine success. Ideally absent.
+- Match shell syntax to the declared interpreter, ideally sh
+- Preserve readability when minimizing code
+- Minimize tokens required to understand, use, verify and extend a skill, keeping other requirements also happening on ongoing basis
+- Optimize for human and AI reasoning time, including the context required across required files to read and understand and to grow its functionality
+- Prefer solving recurring tasks once as new reusable executable knowledge item in the ./*.sh form
+
+## Cognitive efficiency
+
+- Treat human attention, reasoning time and AI context as shared limited resources
+- Minimize the information required to understand and correctly perform correctly 
+- Prefer concise, explicit, composable representations
+- Evaluate simplicity, simplify
+- Fewer necessary tokens generally mean less reading, less context processing, faster iteration and more room for reasoning.
+- Optimize for useful per token.
+- Preserve correctness, clarity and completeness
+- The ideal root script is simultaneously a tool, documentation, an example and a reusable skill.
