@@ -64,10 +64,11 @@
 - keep branching minimal
 - `elif` over `if`
 - put `then` to new line for multi-condition `if`
-- '||' over 'elsif' where resulting code is the same
-- if over "{ .. } || ..."
-- positive under if and negative/error under else
-- avoid unneccessary cd
+- `||` over `elif` where resulting code is the same
+- `if` over `{ .. } || ...`
+- `[el]if` over `case`
+- positive under `if` and negative/error under `else`
+- avoid unneccessary `cd`
 - bash-string over bash-array
 - exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
 - Input environment variables that used with the script should be declared in the begining with default values when applicable
