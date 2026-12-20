@@ -61,6 +61,7 @@
 - exit calls should be avoided as possible and only return non-zero code if it cannot be avoided due to exceptional situation (not usual control flow; network absence assumed usual control flow)
 - Input environment variables that used with the script should be declared in the begining with default values when applicable
 - lets keep shebang minimal: /bin/sh
+- Use [double-]quotes only if neccesary
 
 ## Refactoring
 - Equivalent extraction only: move existing code verbatim; preserve names, order, conditions, paths, and behavior; minimal diff.
