@@ -3,6 +3,7 @@ name: Bash CI
 on:
   push:
     paths: [
+        '**.env',
         '**.sh',
         '.github/workflows/bash.yml'
         ]
@@ -18,7 +19,9 @@ jobs:
 
       - name: Check tracked shell scripts
         shell: bash
-        run: git ls-files -z -- '*.sh' | xargs -0 -n 1 bash -n --
+        run: |
+          git ls-files -z -- '**.env' | xargs -0 -n 1 sh -n --
+          git ls-files -z -- '*.sh' | xargs -0 -n 1 bash -n --
 
       - name: Run bash tests
         shell: bash
