@@ -15,7 +15,7 @@ if ! command -v "$CLAUDE_CMD" >/dev/null 2>&1; then
     CLAUDE_CMD="$CLAUDE_HOME/.local/bin/$CLAUDE_BINARY"
     if [ ! -x "$CLAUDE_CMD" ] && [ ! -x "$CLAUDE_HOME/.claude/local/$CLAUDE_BINARY" ]; then
         # Ollama installs the integration before running the version check.
-        "$SCRIPT_DIR/ollama.sh" launch --yes claude --model "${MODEL:-${OLLAMA_MODEL:-gemma4:cloud}}" -- --version >&2 || exit 1
+        "$SCRIPT_DIR/ollama.sh" launch --yes claude --model "${MODEL:-${OLLAMA_MODEL:-beam:cloud}}" -- --version >&2 || exit 1
     fi
     if [ ! -x "$CLAUDE_CMD" ]; then
         CLAUDE_CMD="$CLAUDE_HOME/.claude/local/$CLAUDE_BINARY"
