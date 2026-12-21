@@ -31,5 +31,3 @@ if(OPENMIND_MATH_USE_LEVELDB_CACHE OR OPENMIND_MATH_USE_FOUNDATIONDB_CACHE)
         target_compile_definitions(${this_target} PUBLIC ALLOW_CACHE_UPGRADE)
     endif()
 endif()
-
-#add_library(OpenMind::math ALIAS math)
