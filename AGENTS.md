@@ -74,6 +74,7 @@
 - Input environment variables that used with the script should be declared in the begining with default values when applicable
 - lets keep shebang minimal: /bin/sh
 - Use [double-]quotes only if neccesary
+- \` over `$(`, no nesting
 - Only one script[+test] per PR
 
 ## Code quality requirements
