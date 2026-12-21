@@ -80,7 +80,7 @@ jobs:
         } >> "$GITHUB_OUTPUT"
         exit "$status"
     - name: Ensure next issue for first build finding
-      if: always()
+      if: always() && github.event.repository.has_issues
       uses: actions/github-script@v9
       env:
         FIRST_ERROR: ${{ steps.build.outputs.FIRST_ERROR }}
