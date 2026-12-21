@@ -6,3 +6,5 @@ fold(
 	storage
 	math
 )
+
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/openmind-package.cmake")
