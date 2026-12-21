@@ -14,16 +14,11 @@ jobs:
     runs-on: macos-latest
     env:
       CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
       OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
     steps:
-      - uses: actions/cache@v6
-        with:
-          path: |
-            ~/.ollama
-            ~/.local
-          key: ${{ runner.os }}-ollama
-
       - name: OS prerequisites
         uses: nick-fields/retry@v4
         with:
@@ -77,8 +72,11 @@ jobs:
         id: claude-rca
         env:
           CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_PAYLOAD: ${{ steps.issue-content.outputs.payload }}
+          REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OLLAMA_MODEL: ${{ env.OLLAMA_MODEL }}
         run: |
