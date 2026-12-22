@@ -17,7 +17,7 @@ if [[ -n ${ANTHROPIC_BASE_URL:-} ]]; then
     export ANTHROPIC_AUTH_TOKEN="${ANTHROPIC_AUTH_TOKEN:?Set the Codex gateway key}"
     exec "$SCRIPT_DIR/claude.sh" --model "$model" "$@"
 else
-    exec uv run --no-project --python 3.12 --with 'litellm[proxy]==1.108.0' \
+    exec ./uv.sh run --no-project --python 3.12 --with 'litellm[proxy]==1.108.0' \
         python "$SCRIPT_DIR/script/codex_claude_gateway.py" "$model" \
         bash "$SCRIPT_DIR/claude.sh" --model "$model" "$@"
 fi
