@@ -4,10 +4,10 @@ HARNESS="${HARNESS:-claude}"
 
 # OLLAMA_MODELS is a space- or comma-separated list of models in order of
 # preference. Legacy OLLAMA_MODEL / OLLAMA_FALLBACK_MODEL inputs are still
-# accepted and folded into the same list.
-# OLLAMA_MODELS="${OLLAMA_MODELS:-beam:cloud qwen3.5:9b qwen3.5:4b}"
-# OLLAMA_MODELS=beam:cloud qwen3.5:9b qwen3.5:4b
-OLLAMA_MODELS="$MODEL $OLLAMA_MODEL $OLLAMA_MODELS $OLLAMA_FALLBACK_MODEL $OLLAMA_FALLBACK_MODELS beam:cloud gemma4:12b qwen3.5:9b qwen3.5:4b"
+# accepted and folded into the same list. Examples:
+# OLLAMA_MODELS="${OLLAMA_MODELS:-qwen3.5:9b qwen3.5:4b}"
+# OLLAMA_MODELS=gemma4:12b qwen3.5:9b qwen3.5:4b
+OLLAMA_MODELS="$MODEL $OLLAMA_MODEL $OLLAMA_MODELS $OLLAMA_FALLBACK_MODEL $OLLAMA_FALLBACK_MODELS qwen3.5:9b qwen3.5:4b"
 OLLAMA_MODELS="${OLLAMA_MODELS//,/ }"
 
 

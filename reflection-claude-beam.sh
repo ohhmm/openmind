@@ -68,7 +68,7 @@ while [ "$attempt" -lt 180 ]; do
       export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
       export ANTHROPIC_DEFAULT_OPUS_MODEL=$MODEL ANTHROPIC_DEFAULT_SONNET_MODEL=$MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL=$MODEL
       export API_TIMEOUT_MS=1800000
-      "$SCRIPT_DIR"/caffeinate.sh claude --model "$MODEL" "$@"
+      "$SCRIPT_DIR"/caffeinate.sh "$SCRIPT_DIR"/claude.sh --model "$MODEL" "$@"
       exit
    fi
    sleep 1
