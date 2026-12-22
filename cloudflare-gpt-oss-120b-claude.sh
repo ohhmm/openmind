@@ -66,7 +66,7 @@ export no_proxy="127.0.0.1${no_proxy:+,$no_proxy}"
 PYTHONIOENCODING=utf-8 CLOUDFLARE_API_TOKEN="$cloudflare_token" \
    CLOUDFLARE_API_BASE="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/v1" \
    LITELLM_MASTER_KEY="$ANTHROPIC_AUTH_TOKEN" \
-   uvx --python 3.12 --from 'litellm[proxy]==1.108.0' litellm \
+   ./uvx.sh --python 3.12 --from 'litellm[proxy]==1.108.0' litellm \
       --host 127.0.0.1 --port "$port" --config "$proxy_dir/config.yaml" \
       > "$proxy_dir/proxy.log" 2>&1 &
 proxy_pid=$!
