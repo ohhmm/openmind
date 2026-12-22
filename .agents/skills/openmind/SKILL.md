@@ -15,7 +15,7 @@ Prefer the matching executable. Read its usage and relevant code before running 
 | Publish or open a PR | `./submit.sh`, `./push.sh`, `./pr.sh`, `./upstream.sh` |
 | Build or draw | `./cmake.sh`, `./draw.sh` |
 | Launch a requested tool | `./ollama.sh`, `./harness.sh`, `./claude.sh`, `./codex.sh`, `./copilot.sh` |
-| Run a Python tool | `./uvx.sh` |
+| Run a Python tool | `./uvx.sh`, `./uv.sh` |
 
 Availability varies by branch. Check the local script before relying on an example. Check authorization before external writes or delegation. Keep credentials out of output. Distinguish a published branch from a verified PR.
 
