@@ -16,6 +16,7 @@ Prefer the matching executable. Read its usage and relevant code before running 
 | Build or draw | `./cmake.sh`, `./draw.sh` |
 | Launch a requested tool | `./ollama.sh`, `./harness.sh`, `./claude.sh`, `./codex.sh`, `./copilot.sh` |
 | Run a Python tool | `./uvx.sh`, `./uv.sh` |
+| Review changes | `./review.sh`, `./coderabbit.sh` |
 
 Availability varies by branch. Check the local script before relying on an example. Check authorization before external writes or delegation. Keep credentials out of output. Distinguish a published branch from a verified PR.
 
