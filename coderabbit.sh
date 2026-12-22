@@ -27,7 +27,7 @@ if ! command -v "$CODERABBIT_CMD" >/dev/null 2>&1; then
 elif "$CODERABBIT_CMD" auth status --agent 2>/dev/null | grep -q '"authenticated":true'; then
    # The install does not establish login; verify authentication before reviewing.
    cd "$SCRIPT_DIR" &&
-      exec ./caffeinate.sh "$CODERABBIT_CMD" review "$@"
+      exec ./caffeinate.sh "$CODERABBIT_CMD" "$@"
 else
    printf 'CodeRabbit is not authenticated; run: "%s" auth login\n' "$CODERABBIT_CMD" >&2
    false
