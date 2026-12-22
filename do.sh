@@ -14,7 +14,7 @@ launch_beam() {
 
 launch_cloudflare() {
    if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-      echo "Trying Cloudflare GPT-OSS 120B." >&2
+      echo "Trying Cloudflare GPT-OSS 120B" >&2
       time ./cloudflare-gpt-oss-120b-claude.sh "$@" || {
          echo "Cloudflare GPT-OSS 120B failed." >&2
          false
