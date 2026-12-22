@@ -85,7 +85,7 @@ for ((attempt = 0; attempt < 180; ++attempt)); do
       export ANTHROPIC_DEFAULT_OPUS_MODEL=$MODEL ANTHROPIC_DEFAULT_SONNET_MODEL=$MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL=$MODEL
       export API_TIMEOUT_MS=1800000
       cd "$SCRIPT_DIR" || exit 1
-      ./caffeinate.sh claude --model "$MODEL" "$@"
+      ./caffeinate.sh ./claude.sh --model "$MODEL" "$@"
       exit
    fi
    sleep 1
