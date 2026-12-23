@@ -5,9 +5,9 @@ on:
     types: [opened]
 
 permissions:
-  contents: read
+  contents: write
   issues: write
-  pull-requests: read
+  pull-requests: write
 
 jobs:
   create-devin-session:
@@ -62,7 +62,7 @@ jobs:
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OLLAMA_MODEL: ${{ env.OLLAMA_MODEL }}
         run: |
-          ISSUE_NUMBER="${{ steps.select-issue.outputs.issue_number }}"
+          ISSUE_NUMBER="${{ github.event.issue.number }}"
           PROMPT=$(jq -r '.prompt' <<< "$ISSUE_PAYLOAD")
           RESPONSE=$("$GITHUB_WORKSPACE/start.sh" "$PROMPT")
           gh issue comment "$ISSUE_NUMBER" --body "$RESPONSE"
