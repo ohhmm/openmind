@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   create-devin-session:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     env:
       CHEAPLLM_API_KEY: ${{ secrets.CHEAPLLM_API_KEY }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -25,7 +25,8 @@ jobs:
           timeout_minutes: 60
           max_attempts: 5
           command: |
-            brew install boost boost-python3 snappy leveldb rocksdb fmt lz4 ninja gh
+            sudo apt update
+            sudo apt install -y libssl-dev libboost-all-dev libboost-python-dev libfann-dev libxss-dev libx11-dev libxcb-screensaver0-dev ocl-icd-opencl-dev libopengl-dev freeglut3-dev libleveldb-dev libsnappy-dev libvulkan-dev liblz4-dev libfmt-dev librocksdb-dev libpython3-all-dev libopencl-clang-21-dev libtbb-dev ninja-build gh
 
       - name: Set up Ollama
         uses: ai-action/setup-ollama@v2
