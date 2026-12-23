@@ -3,6 +3,11 @@ name: Issue to PR
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to resolve
+        required: true
 
 permissions:
   contents: write
@@ -38,8 +43,16 @@ jobs:
         id: issue-content
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISPATCH_ISSUE: ${{ github.event.inputs.issue }}
         run: |
-          ISSUE_NUMBER="${{ github.event.issue.number }}"
+          if [ -n "$DISPATCH_ISSUE" ]; then
+            case "$DISPATCH_ISSUE" in
+              '' | *[!0-9]* | 0*) echo "Issue input must be a positive integer." >&2; false ;;
+            esac
+            ISSUE_NUMBER="$DISPATCH_ISSUE"
+          else
+            ISSUE_NUMBER="${{ github.event.issue.number }}"
+          fi
           ISSUE_JSON=$(gh issue view "$ISSUE_NUMBER" --json title,body)
           ISSUE_TITLE=$(echo "$ISSUE_JSON" | jq -r '.title')
           ISSUE_BODY=$(echo "$ISSUE_JSON" | jq -r '.body // ""')
@@ -62,8 +75,16 @@ jobs:
           REFLECTION_API_KEY: ${{ secrets.REFLECTION_API_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
           OLLAMA_MODEL: ${{ env.OLLAMA_MODEL }}
+          DISPATCH_ISSUE: ${{ github.event.inputs.issue }}
         run: |
-          ISSUE_NUMBER="${{ github.event.issue.number }}"
+          if [ -n "$DISPATCH_ISSUE" ]; then
+            case "$DISPATCH_ISSUE" in
+              '' | *[!0-9]* | 0*) echo "Issue input must be a positive integer." >&2; false ;;
+            esac
+            ISSUE_NUMBER="$DISPATCH_ISSUE"
+          else
+            ISSUE_NUMBER="${{ github.event.issue.number }}"
+          fi
           PROMPT=$(jq -r '.prompt' <<< "$ISSUE_PAYLOAD")
           RESPONSE=$("$GITHUB_WORKSPACE/start.sh" "$PROMPT")
           gh issue comment "$ISSUE_NUMBER" --body "$RESPONSE"
