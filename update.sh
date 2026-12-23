@@ -50,6 +50,7 @@ if [ "$status2" -eq 0 ]; then
     if [ -n "$output2" ]; then
         printf '%s\n' "$output2"
     fi
+    ./status.sh
     exit 0
 fi
 
