@@ -8,4 +8,4 @@ else
 fi
 
 cd "$SCRIPT_DIR" &&
-   time ./codex.sh --yes --exec "$INPUT" --dangerously-bypass-approvals-and-sandbox --ephemeral
+   time ./codex.sh --exec "$INPUT" --dangerously-bypass-approvals-and-sandbox
