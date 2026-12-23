@@ -60,4 +60,7 @@ const leveldb::Options& LevelDbCache::GetDbConnectionOptions() {
 	return options;
 }
 
+#else
+// Keep this translation unit non-empty for toolchains that warn on empty objects.
+extern "C" void omnn_storage_leveldbcache_translation_unit_anchor() {}
 #endif
