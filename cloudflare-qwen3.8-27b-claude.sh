@@ -1,6 +1,6 @@
 #!/bin/bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODEL=@cf/openai/gpt-oss-120b
+MODEL=@cf/qwen/qwen3.8-27b
 : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
 : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN}"
 cloudflare_token=$CLOUDFLARE_API_TOKEN
@@ -21,9 +21,9 @@ trap 'exit 143' TERM
 
 cat > "$proxy_dir/config.yaml" <<'YAML' || exit 1
 model_list:
-  - model_name: "@cf/openai/gpt-oss-120b"
+  - model_name: "@cf/qwen/qwen3.8-27b"
     litellm_params:
-      model: custom_openai/@cf/openai/gpt-oss-120b
+      model: custom_openai/@cf/qwen/qwen3.8-27b
       api_base: os.environ/CLOUDFLARE_API_BASE
       api_key: os.environ/CLOUDFLARE_API_TOKEN
 litellm_settings:
@@ -34,7 +34,7 @@ general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
 YAML
 
-# Workers AI GPT-OSS accepts text strings in Chat Completions messages.
+# Workers AI accepts text strings in Chat Completions messages.
 cat > "$proxy_dir/workers_ai.py" <<'PYTHON' || exit 1
 from litellm.integrations.custom_logger import CustomLogger
 
