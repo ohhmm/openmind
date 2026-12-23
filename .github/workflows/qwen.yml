@@ -1,0 +1,23 @@
+name: Qwen Code
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  qwen:
+    if: contains(github.event.comment.body, '@qwen')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: QwenLM/qwen-code-action@v1
+        with:
+          openai_api_key: ${{ secrets.CHEAPLLM_API_KEY }}
+          openai_base_url: https://cheapllm.shop/v1
+          openai_model: qwen4-35b-a3b
+          prompt: ${{ github.event.comment.body }}
+
