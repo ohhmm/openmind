@@ -5,8 +5,13 @@ SCRIPT_DIR=`dirname "$0"`
 
 unmerged=$(git -C "$SCRIPT_DIR" ls-files --unmerged)
 if [ -n "$unmerged" ]; then
-   echo "Unresolved conflicts remain." >&2
-   exit 1
+   echo "Resolving" >&2
+   "$SCRIPT_DIR/resolve.sh"
+   unmerged=$(git -C "$SCRIPT_DIR" ls-files --unmerged)
+    if [ -n "$unmerged" ]; then
+       echo "Need to resolve" >&2
+       exit 1
+    fi
 fi
 
 # REBASE_HEAD persists after completion; the rebase state directories do not.
