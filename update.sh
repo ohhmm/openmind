@@ -1,12 +1,29 @@
 #!/bin/sh
 cd "`dirname "$0"`"
 
+# Additional upstream to pull from when its main differs from origin's; empty disables it.
+UPSTREAM=${UPSTREAM:-git@github.com:ohhmm/openmind.git}
+
 run_pull() {
-    LC_ALL=C git pull --rebase --autostash origin main $@ 2>&1
+    LC_ALL=C git pull --rebase --autostash "$1" main 2>&1
 }
 
-output="$(run_pull)"
+# Pull from origin, then from the upstream when its main differs from origin's main.
+output="$(run_pull origin)"
 status=$?
+
+if [ "$status" -eq 0 ] && [ -n "$UPSTREAM" ] &&
+        [ "$(LC_ALL=C git ls-remote "$UPSTREAM" refs/heads/main 2>/dev/null | awk '{print $1}')" != \
+          "$(git rev-parse origin/main 2>/dev/null)" ]; then
+    upstream_output="$(run_pull "$UPSTREAM")"
+    upstream_status=$?
+    if [ "$upstream_status" -eq 0 ]; then
+        printf '%s\n%s\n' "$output" "$upstream_output"
+        exit 0
+    fi
+    output="$upstream_output"
+    status=$upstream_status
+fi
 
 if [ "$status" -eq 0 ]; then
     if [ -n "$output" ]; then
@@ -36,7 +53,7 @@ done <<EOF
 $files
 EOF
 
-output2="$(run_pull)"
+output2="$(run_pull origin)"
 status2=$?
 
 for f do
