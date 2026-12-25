@@ -1,5 +1,6 @@
-#!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+#!/bin/sh
+SCRIPT_DIR=$(dirname "$0") || exit 1
+SCRIPT_DIR=$(CDPATH='' cd "$SCRIPT_DIR" && pwd) || exit 1
 
 if [ "$#" -ne 0 ]; then
     INPUT="$*"
@@ -18,4 +19,4 @@ printf 'Task taken: %s\n' "$INPUT"
 cp "$SCRIPT_DIR/task.md" "$SCRIPT_DIR/thinking.log"
 
 printf '%s\n' "$SCRIPT_DIR/act.sh"
-"$SCRIPT_DIR/act.sh" $@
+"$SCRIPT_DIR/act.sh" "$@"
