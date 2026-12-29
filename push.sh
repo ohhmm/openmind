@@ -5,8 +5,13 @@ PARAMS=
 if [ "$#" -gt 0 ]; then
    PARAMS="HEAD:$1"
    shift
-elif BRANCH=$("$SCRIPT_DIR/branchname.sh") &&
-     "$SCRIPT_DIR/current-commit-id.sh" >/dev/null
+
+# Determine branch name, trying branchname.sh then fallback to status.sh
+BRANCH=$("$SCRIPT_DIR/branchname.sh") || {
+  STATUS_OUT=$("$SCRIPT_DIR/status.sh" 2>/dev/null) || true
+  BRANCH=$(echo "$STATUS_OUT" | grep -E '^[0-9a-f]+ \(HEAD,.*,[[:space:]]*[^)]+\)$' | sed -E 's/.*,[[:space:]]*([^ )]+)\).*/\1/')
+}
+elif [ -n "$BRANCH" ] && "$SCRIPT_DIR/current-commit-id.sh" >/dev/null
 then
    if ORIGIN_MAIN_BRANCH=$("$SCRIPT_DIR/origin-default-branchname.sh"); then
       if [ "$BRANCH" != "${ORIGIN_MAIN_BRANCH#refs/remotes/origin/}" ]; then
