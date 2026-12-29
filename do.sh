@@ -1,5 +1,8 @@
 #!/bin/sh
 SCRIPT_DIR=`dirname "$0"`
+if [ -f "$SCRIPT_DIR/cloudflare.env" ]; then
+   . "$SCRIPT_DIR/cloudflare.env"
+fi
 
 if [ "$#" -ne 0 ]; then
    INPUT=$*
@@ -14,13 +17,13 @@ launch_beam() {
 
 launch_cloudflare() {
    if [ -n "${CLOUDFLARE_API_TOKEN:-}" ] && [ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
-      echo "Trying Cloudflare Qwen3.8 27B" >&2
-      time ./cloudflare-qwen3.8-27b-claude.sh "$@" || {
-         echo "Cloudflare Qwen3.8 27B failed." >&2
+      echo "Trying Cloudflare Copilot" >&2
+      time ./cloudflare-with-copilot.sh "$@" || {
+         echo "Cloudflare Copilot failed." >&2
          false
       }
    else
-      echo "Export CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable the Cloudflare Qwen3.8 27B fallback." >&2
+      echo "Export CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable the Cloudflare Copilot fallback." >&2
       false
    fi
 }
@@ -38,6 +41,7 @@ cd "$SCRIPT_DIR" &&
 if curl -Is --connect-timeout 2 google.com > /dev/null 2>&1; then
    launch_beam "$@" ||
       launch_cloudflare "$@" ||
+      time ./openrouter-with-codex.sh --exec "$INPUT" --ephemeral ||
       launch_cheapllm "$@" ||
       ./do-with-codex.sh "$INPUT" ||
       time ./harness.sh "$@"
