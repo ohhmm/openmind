@@ -196,7 +196,9 @@ function(apply_target_commons this_target)
 			/MP
 			/std:c++latest
 			)
-		set(private_opts /source-charset:utf-8)
+		if(NOT VCPKG_SET_CHARSET_FLAG)
+			set(private_opts /source-charset:utf-8)
+		endif()
 		#target_compile_options(${this_target} INTERFACE REMOVE
 		#	$<$<CONFIG:DEBUG>:/Zi>
 		#	$<$<CONFIG:RelWithDebInfo>:/Zi>
