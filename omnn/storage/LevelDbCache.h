@@ -1,5 +1,6 @@
 #pragma once
 #include "CacheBase.h"
+#include <omnn/storage/openmind-storage-config.h>
 
 namespace leveldb {
 class DB;

@@ -1,0 +1,1 @@
+#cmakedefine OPENMIND_STORAGE_LEVELDB 1

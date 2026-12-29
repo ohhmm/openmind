@@ -126,8 +126,10 @@ function(apply_target_commons this_target)
 	set(opts
 		$<$<AND:$<CXX_COMPILER_ID:GNU>,$<NOT:$<CXX_COMPILER_ID:Clang>>>:-fcoroutines>
 		$<$<CXX_COMPILER_ID:GNU>:-fmodules-ts>
-		$<$<CXX_COMPILER_ID:Clang>:-fembed-bitcode>
 	)
+	if(NOT ANDROID)
+		list(APPEND opts $<$<CXX_COMPILER_ID:Clang>:-fembed-bitcode>)
+	endif()
 	if(OPENMIND_USE_OPENCL)
 		set(defs ${defs}
 			OPENMIND_USE_OPENCL
@@ -196,7 +198,9 @@ function(apply_target_commons this_target)
 			/MP
 			/std:c++latest
 			)
-		set(private_opts /source-charset:utf-8)
+		if(NOT VCPKG_SET_CHARSET_FLAG)
+			set(private_opts /source-charset:utf-8)
+		endif()
 		#target_compile_options(${this_target} INTERFACE REMOVE
 		#	$<$<CONFIG:DEBUG>:/Zi>
 		#	$<$<CONFIG:RelWithDebInfo>:/Zi>
@@ -460,7 +464,11 @@ macro(lib)
 		)
 	message("add_library(${this_target} ${src})")
 	link_boost_libs()
-    deps(${deps} tbb)
+	if(OPENMIND_USE_TBB)
+		deps(${deps} TBB::tbb)
+	else()
+		deps(${deps})
+	endif()
 
     set(INSTALL_PARAMS TARGETS ${this_target})
 	if(LIBRARY_DESTINATION)
