@@ -36,7 +36,7 @@ launch_cheapllm() {
       }
 }
 
-set -- --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p "$INPUT"
+set -- --allow-dangerously-skip-permissions --dangerously-skip-permissions --effort max --no-session-persistence -p -- "$INPUT"
 cd "$SCRIPT_DIR" &&
 if curl -Is --connect-timeout 2 google.com > /dev/null 2>&1; then
    launch_beam "$@" ||

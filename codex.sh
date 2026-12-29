@@ -62,6 +62,6 @@ cd "$SCRIPT_DIR" || exit 1
 if [ "${1:-}" = --exec ]; then
     PROMPT="${2?--exec requires a prompt}"
     shift 2
-    exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec "$@" -- "$INSTRUCTION"$'\n\n'"$PROMPT"
+    exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" exec --ephemeral "$@" -- "$INSTRUCTION"$'\n\n'"$PROMPT"
 fi
 exec ./caffeinate.sh "$CODEX_CMD" --no-daemon "${TRUST_ARGS[@]}" "$INSTRUCTION" "$@"

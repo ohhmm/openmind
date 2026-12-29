@@ -18,6 +18,11 @@ fi
 files="$(printf '%s\n' "$output" | sed -n '/would be overwritten by checkout:/,/Please move or remove/s/^[[:blank:]]//p')"
 
 if [ -z "$files" ]; then
+    # The pull stopped on conflicts; let resolve.sh hand them to the AI resolver.
+    if [ "$status" -ne 0 ] && git ls-files --unmerged | grep -q .; then
+        ./resolve.sh
+        status=$?
+    fi
     printf '%s\n' "$output" >&2
     exit "$status"
 fi
