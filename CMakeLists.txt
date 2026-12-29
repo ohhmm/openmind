@@ -107,6 +107,12 @@ endif()
 
 include(bins)
 include(sanitizer)
+include(pytect)
+
+if(Python_FOUND)
+	set(DEFAULT_OPENMIND_PYTHON_BINDINGS ON)
+endif()
+option(OPENMIND_PYTHON_BINDINGS "Build Python bindings" ${DEFAULT_OPENMIND_PYTHON_BINDINGS})
 
 message("address_model: ${address_model}")
 
@@ -206,11 +212,15 @@ set(_BOOST_USED_COMPONENTS
 	json
 	locale
 	program_options
-	python
 	serialization
 #	system no system in 1.91.0
 	thread
 	CACHE STRING "Components" FORCE)
+if(OPENMIND_PYTHON_BINDINGS)
+	list(APPEND _BOOST_USED_COMPONENTS python)
+else()
+	list(REMOVE_ITEM _BOOST_USED_COMPONENTS python)
+endif()
 if(OPENMIND_USE_VCPKG AND VCPKG_MANIFEST_MODE AND NOT "python" IN_LIST VCPKG_MANIFEST_FEATURES)
 	list(REMOVE_ITEM _BOOST_USED_COMPONENTS python)
 endif()
