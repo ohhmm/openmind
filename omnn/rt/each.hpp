@@ -4,8 +4,13 @@
 #define PAR
 #elif __has_include(<execution>)
 #include <execution>
+#if defined(__cpp_lib_execution)
 #define SEQ std::execution::seq,
 #define PAR std::execution::par,
+#else
+#define SEQ
+#define PAR
+#endif
 #elif __has_include(<experimental/execution>)
 #include <experimental/execution>
 #define SEQ std::execution::seq,
